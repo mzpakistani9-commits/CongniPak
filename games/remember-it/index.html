@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CogniPak — Remember It (Working Memory)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#120a24;--text:#f6f3ff;--muted:#c9c0e6;--accent:#7cf4c4;--card:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.14);}
+    *{box-sizing:border-box} body{margin:0;font-family:'Fredoka',system-ui,sans-serif;background:radial-gradient(ellipse at top,#3a1f6a 0%,#120a24 55%,#0a0614 100%);color:var(--text);min-height:100vh;}
+    .wrap{max-width:1000px;margin:0 auto;padding:32px 20px 60px;}
+    .brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+    h1{font-size:48px;margin:8px 0 6px;line-height:1} .sub{color:var(--muted);font-size:18px;margin:0 0 28px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:20px 0 30px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));border:1px solid var(--border);border-radius:24px;padding:24px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,0.25)}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(124,244,196,0.15);color:var(--accent);font-size:12px;font-weight:700;margin-bottom:10px}
+    .card h2{margin:0 0 8px;font-size:28px} .card p{color:#e9e2ff;line-height:1.5;margin:0 0 16px}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:16px}
+    .btn{display:inline-block;background:linear-gradient(135deg,#7cf4c4,#4dd6a3);color:#0d2a20;text-decoration:none;padding:14px 22px;border-radius:14px;font-weight:700}
+    .btn:hover{filter:brightness(1.05)}
+    .btn.secondary{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid rgba(255,255,255,0.2)}
+    .section-title{font-size:24px;margin:10px 0 10px}
+    .disclaimer{margin-top:28px;font-size:12px;color:#b9b0d6;line-height:1.6}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .seq-display{font-size:24px;margin:12px 0;min-height:36px}
+    .seq-item{display:inline-block;width:32px;height:32px;border-radius:8px;background:#4a2c6a;margin:2px;color:#7cf4c4;text-align:center;font-weight:700}
+    .seq-item.correct{background:#2c5f36}
+    .seq-item.wrong{background:#b03a2e;animation:shake 0.4s ease;}
+    @keyframes shake{0%{transformtranslateX(0)}20%{transformtranslateX(-8px)}40%{transformtranslateX(8px)}60%{transformtranslateX(-8px)}80%{transformtranslateX(8px)}100%{transformtranslateX(0)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">CogniPak</div>
+    <h1>Remember It</h1>
+    <p class="sub">Working Memory Practice</p>
+
+    <div class="card">
+      <div class="tag">MEMORY</div>
+      <h2>Sequence Memory</h2>
+      <p>Remember the pattern of glowing targets, then tap them in the same order. Gets harder each round.</p>
+      <div class="meta">Ages 5+ · 3D · Practice round · CSV export</div>
+
+      <div class="seq-display" id="seq-display">
+        <!-- sequence items inserted by JS -->
+      </div>
+
+      <div class="row" style="margin:20px 0 0">
+        <span class="pill" id="age-pill">Ages 8-10</span>
+      </div>
+
+      <div style="margin-top:30px">
+        <button class="btn" id="start-btn">Start Practice</button>
+        <button class="btn secondary" id="export-btn">Export CSV</button>
+      </div>
+
+      <div class="report" style="margin-top:20px; opacity:0.85">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="section-title" style="margin:0">Combined Progress</h2>
+          <button class="btn secondary" id="refresh-report" type="button">Refresh</button>
+        </div>
+        <p style="color:var(--muted);margin:8px 0 14p">Shows saved results from this browser (same site/origin). Use CSV export in each game for records.</p>
+        <div id="report-summary" class="row" style="margin-bottom:12px"></div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Date</th><th>Game</th><th>Player</th><th>Age</th><th>Score</th><th>Accuracy</th><th>Median RT</th><th>Quality</th></tr></thead>
+            <tbody id="report-body"><tr><td colspan="8" class="empty">No saved results yet. Play a game first.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="disclaimer">CogniPak is a cognitive skills practice/screening-support tool — <b>not a diagnosis</b>. No medical or psychological claims. For children/students, use anonymized IDs and get guardian/school consent before collecting data.</p>
+  </div>
+
+  <script>
+    function load(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '[]') || []; }
+      catch { return []; }
+    }
+    function fmtDate(iso){ try { return new Date(iso).toLocaleString(); } catch { return iso || ''; } }
+    function renderReport() {
+      const rows = [
+        ...load('cognipak_rememberit_results').map(r => ({...r, game: 'Remember It'})),
+        ...load('cognipak_quicktap_results').map(r => ({...r, game: 'Quick Tap'})),
+        ...load('cognipak_focusfinder_results').map(r => ({...r, game: 'Focus Finder'})),
+      ].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,50);
+
+      const body = document.getElementById('report-body');
+      const summary = document.getElementById('report-summary');
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="8" class="empty">No saved results yet. Play a game first.</td></tr>';
+        summary.innerHTML = '';
+        return;
+      }
+      const avgAcc = Math.round(rows.reduce((s,r)=>s+(Number(r.accuracyPct)||0),0)/rows.length);
+      const bestScore = Math.max(...rows.map(r=>Number(r.score)||0));
+      summary.innerHTML = `<span class="pill">Sessions: ${rows.length}</span><span class="pill">Avg accuracy: ${avgAcc}%</span><span class="pill">Best score: ${bestScore}</span>`;
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${fmtDate(r.date)}</td>
+          <td>${r.game}</td>
+          <td>${r.playerId || 'anonymous'}</td>
+          <td>${r.ageBand || ''}</td>
+          <td>${r.score ?? ''}</td>
+          <td>${r.accuracyPct ?? ''}%</td>
+          <td>${r.medianRtMs ? r.medianRtMs + ' ms' : '-'}</td>
+          <td>${r.sessionQuality || 'ok'}</td>
+        </tr>`
+      ).join('');
+    }
+    document.getElementById('refresh-report').addEventListener('click', renderReport);
+    renderReport();
+  </script>
+</body>
+</html>
