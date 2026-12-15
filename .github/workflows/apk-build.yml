@@ -25,7 +25,7 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: "Cache Maven/Gradle dependencies"
+      - name: "Cache Gradle dependencies"
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches
@@ -48,7 +48,7 @@ jobs:
         working-directory: ./games/remember-it
         run: npm install --no-audit --no-fund && npm run build
 
-      - name: "Retry: Build Quick Tap APK (up to 3 attempts, 15s delay)"
+      - name: "Retry: Build Quick Tap APK (up to 3 attempts)"
         working-directory: ./games/quick-tap/android
         run: |
           for attempt in 1 2 3; do
@@ -136,22 +136,3 @@ jobs:
             echo "Building $m..."
             (cd games/$m && npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build) || true
           done
-
-      - name: "Upload Web Builds artifact"
-        uses: actions/upload-artifact@v4
-        with:
-          name: web-builds
-          path:
-            - games/quick-tap/dist/**
-            - games/focus-finder/dist/**
-            - games/remember-it/dist/**
-            - games/number-sprint/dist/**
-            - games/pattern-shift/dist/**
-            - games/card-match/dist/**
-            - games/logic-master/dist/**
-            - games/confidence-builder/dist/**
-            - games/mood-detective/dist/**
-            - games/daily-mission/dist/**
-            - games/move-win/dist/**
-            - games/social-quest/dist/**
-          retention-days: 30
