@@ -1,0 +1,98 @@
+name: "CogniPak Android APK Build"
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v4
+
+      - name: "Set up Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: "Set up Java"
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: "Install Capacitor CLI"
+        run: npm install -g @capacitor/cli@5
+
+      - name: "Build Quick Tap web"
+        working-directory: ./games/quick-tap
+        run: npm ci && npm run build
+
+      - name: "Build Focus Finder web"
+        working-directory: ./games/focus-finder
+        run: npm ci && npm run build
+
+      - name: "Build Remember It web"
+        working-directory: ./games/remember-it
+        run: npm ci && npm run build
+
+      - name: "Capacitor setup Quick Tap"
+        working-directory: ./games/quick-tap
+        run: |
+          npm install @capacitor/core@5 @capacitor/android@5
+          npx cap init "Quick Tap" com.cognipak.quicktap --web-dir=dist || true
+          npx cap add android || true
+          npx cap sync android
+
+      - name: "Capacitor setup Focus Finder"
+        working-directory: ./games/focus-finder
+        run: |
+          npm install @capacitor/core@5 @capacitor/android@5
+          npx cap init "Focus Finder" com.cognipak.focusfinder --web-dir=dist || true
+          npx cap add android || true
+          npx cap sync android
+
+      - name: "Capacitor setup Remember It"
+        working-directory: ./games/remember-it
+        run: |
+          npm install @capacitor/core@5 @capacitor/android@5
+          npx cap init "Remember It" com.cognipak.rememberit --web-dir=dist || true
+          npx cap add android || true
+          npx cap sync android
+
+      - name: "Build Quick Tap APK"
+        working-directory: ./games/quick-tap/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: "Build Focus Finder APK"
+        working-directory: ./games/focus-finder/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: "Build Remember It APK"
+        working-directory: ./games/remember-it/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: "Upload Quick Tap APK"
+        uses: actions/upload-artifact@v4
+        with:
+          name: quick-tap-apk
+          path: games/quick-tap/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: "Upload Focus Finder APK"
+        uses: actions/upload-artifact@v4
+        with:
+          name: focus-finder-apk
+          path: games/focus-finder/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: "Upload Remember It APK"
+        uses: actions/upload-artifact@v4
+        with:
+          name: remember-it-apk
+          path: games/remember-it/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
