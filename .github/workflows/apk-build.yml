@@ -25,22 +25,13 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: "Configure Maven mirror (rate-limit bypass)"
-        run: |
-          # Create a local Maven mirror to reduce Central dependency hits
-          mkdir -p ~/.m2/mirror
-          cat > ~/.m2/settings.xml << 'XML'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <settings>
-            <mirrors>
-              <mirror>
-                <id>cognipak-mirror</id>
-                <mirrorOf>central</mirrorOf>
-                <url>https://maven.{PACKAGE_NAME}.io</url>
-              </mirror>
-            </mirrors>
-          </settings>
-          XML
+      - name: "Cache Maven/Gradle dependencies"
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: "Install Capacitor CLI"
         run: npm install -g @capacitor/cli@5
@@ -57,27 +48,18 @@ jobs:
         working-directory: ./games/remember-it
         run: npm install --no-audit --no-fund && npm run build
 
-      - name: "Cache Maven dependencies"
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '**/build.gradle') }}
-          restore-keys: |
-            maven-${{ runner.os }}-
-
-      - name: "Retry: Build Quick Tap APK (with up to 3 attempts)"
+      - name: "Retry: Build Quick Tap APK (up to 3 attempts, 15s delay)"
         working-directory: ./games/quick-tap/android
         run: |
-          set -e
           for attempt in 1 2 3; do
-            echo "=== Attempt $attempt: Build Quick Tap APK ==="
-            if chmod +x gradlew && ./gradlew assembleDebug --no-daemon; then
+            echo "=== Attempt $attempt: Quick Tap APK ==="
+            if chmod +x gradlew && ./gradlew assembleDebug --no-daemon --no-parallel; then
               echo "=== SUCCESS on attempt $attempt ==="
               break
             else
-              echo "=== Attempt $attempt failed, retrying in 10s... ==="
+              echo "=== Attempt $attempt failed, retrying in 15s... ==="
               if [ "$attempt" -lt 3 ]; then
-                sleep 10
+                sleep 15
               fi
             fi
           done
@@ -86,19 +68,18 @@ jobs:
             exit 1
           fi
 
-      - name: "Retry: Build Focus Finder APK (with up to 3 attempts)"
+      - name: "Retry: Build Focus Finder APK (up to 3 attempts)"
         working-directory: ./games/focus-finder/android
         run: |
-          set -e
           for attempt in 1 2 3; do
-            echo "=== Attempt $attempt: Build Focus Finder APK ==="
-            if chmod +x gradlew && ./gradlew assembleDebug --no-daemon; then
+            echo "=== Attempt $attempt: Focus Finder APK ==="
+            if chmod +x gradlew && ./gradlew assembleDebug --no-daemon --no-parallel; then
               echo "=== SUCCESS on attempt $attempt ==="
               break
             else
-              echo "=== Attempt $attempt failed, retrying in 10s... ==="
+              echo "=== Attempt $attempt failed, retrying in 15s... ==="
               if [ "$attempt" -lt 3 ]; then
-                sleep 10
+                sleep 15
               fi
             fi
           done
@@ -107,19 +88,18 @@ jobs:
             exit 1
           fi
 
-      - name: "Retry: Build Remember It APK (with up to 3 attempts)"
+      - name: "Retry: Build Remember It APK (up to 3 attempts)"
         working-directory: ./games/remember-it/android
         run: |
-          set -e
           for attempt in 1 2 3; do
-            echo "=== Attempt $attempt: Build Remember It APK ==="
-            if chmod +x gradlew && ./gradlew assembleDebug --no-daemon; then
+            echo "=== Attempt $attempt: Remember It APK ==="
+            if chmod +x gradlew && ./gradlew assembleDebug --no-daemon --no-parallel; then
               echo "=== SUCCESS on attempt $attempt ==="
               break
             else
-              echo "=== Attempt $attempt failed, retrying in 10s... ==="
+              echo "=== Attempt $attempt failed, retrying in 15s... ==="
               if [ "$attempt" -lt 3 ]; then
-                sleep 10
+                sleep 15
               fi
             fi
           done
@@ -149,7 +129,7 @@ jobs:
           path: games/remember-it/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: "Build Web Dist for all modules (for artifact)"
+      - name: "Build Web Dist for all modules"
         run: |
           modules="quick-tap focus-finder remember-it number-sprint pattern-shift card-match logic-master confidence-builder mood-detective daily-mission move-win social-quest"
           for m in $modules; do
@@ -164,7 +144,7 @@ jobs:
           path:
             - games/quick-tap/dist/**
             - games/focus-finder/dist/**
-            - games/remember-it/dist/
+            - games/remember-it/dist/**
             - games/number-sprint/dist/**
             - games/pattern-shift/dist/**
             - games/card-match/dist/**
