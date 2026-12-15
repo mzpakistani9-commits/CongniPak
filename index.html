@@ -3,131 +3,303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CogniPak — Brain Skills Games</title>
+  <title>CogniPak — Brain Skills &amp; Wellbeing</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{--bg:#120a24;--text:#f6f3ff;--muted:#c9c0e6;--accent:#7cf4c4;--card:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.14);}
+    :root{--bg:#120a24;--text:#f6f3ff;--muted:#c9c0e6;--accent:#7cf4c4;--accent2:#ffd36a;--card:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.14);}
     *{box-sizing:border-box} body{margin:0;font-family:'Fredoka',system-ui,sans-serif;background:radial-gradient(ellipse at top,#3a1f6a 0%,#120a24 55%,#0a0614 100%);color:var(--text);min-height:100vh;}
-    .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px;}
+    .wrap{max-width:1240px;margin:0 auto;padding:28px 18px 60px;}
     .brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px}
-    h1{font-size:48px;margin:8px 0 6px;line-height:1} .sub{color:var(--muted);font-size:18px;margin:0 0 28px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:20px 0 30px}
-    .card{background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));border:1px solid var(--border);border-radius:24px;padding:24px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,0.25)}
+    h1{font-size:42px;margin:8px 0 6px;line-height:1.05} .sub{color:var(--muted);font-size:18px;margin:0 0 16px;max-width:980px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0 24px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));border:1px solid var(--border);border-radius:22px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,0.25)}
     .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(124,244,196,0.15);color:var(--accent);font-size:12px;font-weight:700;margin-bottom:10px}
-    .card h2{margin:0 0 8px;font-size:28px} .card p{color:#e9e2ff;line-height:1.5;margin:0 0 16px}
-    .meta{font-size:13px;color:var(--muted);margin-bottom:16px}
-    .btn{display:inline-block;background:linear-gradient(135deg,#7cf4c4,#4dd6a3);color:#0d2a20;text-decoration:none;padding:14px 22px;border-radius:14px;font-weight:700}
-    .btn:hover{filter:brightness(1.05)}
-    .btn.secondary{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid rgba(255,255,255,0.2)}
-    .section-title{font-size:24px;margin:10px 0 10px}
-    .report{margin-top:10px}
-    table{width:100%;border-collapse:collapse;font-size:14px}
-    th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:left}
-    th{color:var(--muted);font-weight:600}
-    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.1);font-size:12px}
-    .empty{color:var(--muted);padding:14px 0}
-    .disclaimer{margin-top:28px;font-size:12px;color:#b9b0d6;line-height:1.6}
+    .card h2{margin:0 0 6px;font-size:26px} .card p{color:#e9e2ff;line-height:1.45;margin:0 0 12px;font-size:14px}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:14px}
+    .btn{display:inline-block;background:linear-gradient(135deg,#7cf4c4,#4dd6a3);color:#0d2a20;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700;border:none;cursor:pointer;font-family:inherit}
+    .btn:hover{filter:brightness(1.05)} .btn.secondary{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid rgba(255,255,255,0.2)}
     .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.1);font-size:12px;margin:2px}
+    .section-title{font-size:24px;margin:10px 0 10px}
+    table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:left} th{color:var(--muted)}
+    .empty{color:var(--muted);padding:14px 0}
+    .disclaimer{margin-top:24px;font-size:12px;color:#b9b0d6;line-height:1.7}
+    .pathways{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:10px 0 18px}
+    .path{padding:16px;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.06)}
+    .path h3{margin:0 0 6px;font-size:18px} .path p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    select,input{padding:10px;border-radius:10px;background:#2a1f45;color:var(--text);border:1px solid var(--border);font-family:inherit}
+    .hero{display:grid;grid-template-columns:1.3fr .9fr;gap:16px;margin:14px 0 18px}
+    @media(max-width:900px){.hero{grid-template-columns:1fr} h1{font-size:34px}}
+    .big{font-size:28px;font-weight:700;margin:6px 0}
+    .barwrap{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:10px}
+    .bar{flex:1;background:rgba(124,244,196,.18);border-radius:8px 8px 0 0;min-height:4px;position:relative}
+    .bar span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+    .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .kpi .box{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:14px;padding:12px}
+    .box .n{font-size:24px;font-weight:700;color:var(--accent)}
+    .box .l{font-size:12px;color:var(--muted)}
+    .check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+    .check:last-child{border-bottom:none}
+    body.calm{background:radial-gradient(ellipse at top,#1f3a4a 0%,#10222a 60%,#0a1418 100%);}
+    body.calm .card{background:linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.04));}
+    .map{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .node{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--border);font-size:13px}
+    .node.done{border-color:#7cf4c4;background:rgba(124,244,196,.12)}
+    .confetti{position:fixed;top:-10px;width:10px;height:14px;opacity:.9;animation:fall 1.8s linear forwards;z-index:9999;pointer-events:none}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+    .celebrate{animation:pop .4s ease}
+    @keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="brand">CogniPak</div>
-    <h1>Brain Skills Games</h1>
-    <p class="sub">3D practice games for Attention, Memory, and Speed. Professional, kid-friendly, and built for progress tracking.</p>
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="brand">CogniPak</div>
+        <h1>Train your brain. Build confidence. Take small actions.</h1>
+        <p class="sub">A friendly cognitive & wellbeing platform for adults and children/adolescents. Short sessions, adaptive difficulty, and supportive feedback — no shame, no pressure.</p>
+      </div>
+      <div class="card" style="max-width:320px">
+        <div class="tag">COACH</div>
+        <div style="font-size:42px">🧠✨</div>
+        <div id="coach-msg" style="font-size:14px;color:#e9e2ff;margin-top:6px">Hi! Pick one small mission today. Showing up counts.</div>
+        <div class="row" style="margin-top:10px"><button class="btn secondary" id="theme-toggle">Calm/Bright theme</button></div>
+      </div>
+    </div>
 
+    <div class="hero">
+      <div class="card">
+        <div class="tag">TODAY'S 5-MIN PLAN</div>
+        <div class="big" id="plan-title">Your plan is ready</div>
+        <p class="meta" id="plan-sub">Pick a pathway and do one small session. Showing up counts.</p>
+        <div id="plan-list"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="new-plan">New plan</button>
+          <a class="btn secondary" href="#modules">Choose a game</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tag">YOUR PROGRESS</div>
+        <div class="kpi">
+          <div class="box"><div class="n" id="kpi-streak">0</div><div class="l">Day streak (effort)</div></div>
+          <div class="box"><div class="n" id="kpi-mins">0</div><div class="l">Minutes today</div></div>
+          <div class="box"><div class="n" id="kpi-best">0</div><div class="l">Best score</div></div>
+          <div class="box"><div class="n" id="kpi-sessions">0</div><div class="l">Total sessions</div></div>
+        </div>
+        <div class="meta" style="margin-top:10px">Last 7 days (minutes practiced)</div>
+        <div class="barwrap" id="week-chart"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <label>Who is this for? 
+            <select id="audience">
+              <option value="adult">Adults (focus/motivation/confidence)</option>
+              <option value="adolescent">Children & adolescents (attention/learning)</option>
+              <option value="general">General</option>
+            </select>
+          </label>
+          <label>Pathway
+            <select id="pathway">
+              <option value="A">A — Cognitive activation</option>
+              <option value="B">B — Psychological empowerment</option>
+              <option value="C">C — Behavioural activation</option>
+            </select>
+          </label>
+          <span class="pill">🎯 5–10 min/day</span>
+          <span class="pill">📈 Adapts to you</span>
+          <span class="pill">🌱 Mistakes help learning</span>
+        </div>
+        <button class="btn secondary" id="save-profile">Save</button>
+      </div>
+      <div id="reward" class="meta" style="margin-top:10px;color:#dfffee"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="row" style="justify-content:space-between">
+        <h2 class="section-title" style="margin:0">Your journey map</h2><span class="pill">Unlock by effort, not perfection</span>
+      </div>
+      <div class="map" id="journey-map"></div>
+      <p class="meta" style="margin-top:10px">Complete any session to light up a skill node. Consistency matters more than perfect score.</p>
+    </div>
+
+    <h2 class="section-title">Pathways</h2>
+    <div class="pathways">
+      <div class="path"><h3>Pathway A — Cognitive activation</h3><p>For boredom, poor concentration, reduced engagement.<br><b>Focus Finder + Quick Tap + Remember It + Logic Master</b></p></div>
+      <div class="path"><h3>Pathway B — Psychological empowerment</h3><p>For low self-esteem, low confidence, perceived helplessness.<br><b>Confidence Builder + Mood Detective + Social Quest</b></p></div>
+      <div class="path"><h3>Pathway C — Behavioural activation</h3><p>For inactivity, low motivation, reduced daily engagement.<br><b>Daily Mission + Move &amp; Win + real-life tracking</b></p></div>
+    </div>
+
+    <h2 class="section-title" id="modules">Games &amp; Modules</h2>
     <div class="grid">
-      <div class="card">
-        <div class="tag">SPEED</div>
-        <h2>Quick Tap</h2>
-        <p>Tap glowing targets as fast as you can. Trains reaction speed and quick processing.</p>
-        <div class="meta">Ages 5+ · 3D · Practice round · CSV export</div>
-        <div class="row">
-          <a class="btn" href="./games/quick-tap/dist/index.html">Play</a>
-          <a class="btn secondary" href="./games/quick-tap/">Dev folder</a>
-        </div>
-      </div>
+      <div class="card"><div class="tag">SPEED</div><h2>Quick Tap</h2><p>Reaction speed + self-control. Fast, satisfying rounds.</p><div class="meta">Accuracy · RT · commission/omission errors</div><a class="btn" href="./games/quick-tap/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">ATTENTION</div><h2>Focus Finder</h2><p>Find targets, ignore traps, handle rule switches.</p><div class="meta">Selective attention · control</div><a class="btn" href="./games/focus-finder/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">MEMORY</div><h2>Remember It</h2><p>Repeat growing sequences. Beat your own span.</p><div class="meta">Working memory span</div><a class="btn" href="./games/remember-it/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">LOGIC</div><h2>Logic Master</h2><p>Patterns and puzzles that adapt to your level.</p><div class="meta">Attempts · solutions · time</div><a class="btn" href="./games/logic-master/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">NUMBER</div><h2>Number Sprint</h2><p>Quick mental math under time pressure.</p><div class="meta">Processing speed · number sense</div><a class="btn" href="./games/number-sprint/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">FLEXIBILITY</div><h2>Pattern Shift</h2><p>Rules change — switch your thinking fast.</p><div class="meta">Task switching</div><a class="btn" href="./games/pattern-shift/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">VISUAL</div><h2>Card Match</h2><p>Remember positions and match pairs.</p><div class="meta">Visual-spatial memory</div><a class="btn" href="./games/card-match/dist/index.html">Play</a></div>
+      <div class="card"><div class="tag">CONFIDENCE</div><h2>Confidence Builder</h2><p>Small challenge, strengths, realistic self-talk.</p><div class="meta">Self-efficacy rating</div><a class="btn" href="./games/confidence-builder/dist/index.html">Open</a></div>
+      <div class="card"><div class="tag">EMOTIONS</div><h2>Mood Detective</h2><p>Name feelings and choose helpful coping responses.</p><div class="meta">Emotion awareness</div><a class="btn" href="./games/mood-detective/dist/index.html">Open</a></div>
+      <div class="card"><div class="tag">REAL LIFE</div><h2>Daily Mission</h2><p>One small real-world action. Small steps count.</p><div class="meta">Activity completion</div><a class="btn" href="./games/daily-mission/dist/index.html">Open</a></div>
+      <div class="card"><div class="tag">MOVEMENT</div><h2>Move &amp; Win</h2><p>Gentle movement timer and activity log.</p><div class="meta">Minutes · consistency</div><a class="btn" href="./games/move-win/dist/index.html">Open</a></div>
+      <div class="card"><div class="tag">SOCIAL</div><h2>Social Quest</h2><p>Practice safe, respectful social choices.</p><div class="meta">Confidence rating</div><a class="btn" href="./games/social-quest/dist/index.html">Open</a></div>
+    </div>
 
-      <div class="card">
-        <div class="tag">ATTENTION</div>
-        <h2>Focus Finder</h2>
-        <p>Tap green targets and avoid red traps. Trains focus, self-control, and rule switching (Challenge mode).</p>
-        <div class="meta">Ages 5+ · Go/No-Go + Challenge · CSV export</div>
-        <div class="row">
-          <a class="btn" href="./games/focus-finder/dist/index.html">Play</a>
-          <a class="btn secondary" href="./games/focus-finder/">Dev folder</a>
-        </div>
-      </div>
-
-      <div class="card" style="opacity:0.85">
-        <div class="tag">MEMORY</div>
-        <h2>Remember It</h2>
-        <p>Remember and repeat the sequence. Trains working memory.</p>
-        <div class="meta">Play · Game 3</div>
-        <span class="pill" style="background: rgba(124,244,196,0.2); border-color: #7cf4c4; color: #7cf4c4;">Play</span>
-      </div>
+    <div class="card" style="margin-bottom:18px">
+      <h2 class="section-title" style="margin-top:0">What this does / doesn't do (trust)</h2>
+      <div class="check"><span>✅</span><div><b>Does:</b> trains specific skills (speed, attention, memory, flexibility, confidence habits, real-life action) with practice and feedback.</div></div>
+      <div class="check"><span>✅</span><div><b>Does:</b> adapts difficulty and compares you to <b>your own baseline</b>.</div></div>
+      <div class="check"><span>⚠️</span><div><b>Does not:</b> diagnose, treat, or replace professional care. No claims of "increasing neuron numbers" or "permanently increasing dopamine".</div></div>
+      <div class="check"><span>🛟</span><div><b>If you feel</b> persistent low mood, hopelessness, loss of interest, or low energy, consider speaking with a qualified health professional. Games are an adjunct only.</div></div>
+      <div class="check"><span>🔒</span><div><b>Privacy:</b> data stays in this browser (localStorage). Use anonymized IDs for children/school use. Get consent before collecting data.</div></div>
     </div>
 
     <div class="card report">
       <div class="row" style="justify-content:space-between;">
-        <h2 class="section-title" style="margin:0">Combined Progress Report</h2>
+        <h2 class="section-title" style="margin:0">Progress (3 indicators)</h2>
         <button class="btn secondary" id="refresh-report" type="button">Refresh</button>
       </div>
-      <p style="color:var(--muted);margin:8px 0 14px">Shows saved results from this browser (same site/origin). Use CSV export in each game for records.</p>
-      <div id="report-summary" class="row" style="margin-bottom:12px"></div>
+      <div id="report-summary" class="row" style="margin:10px 0 12px"></div>
       <div style="overflow:auto">
         <table>
-          <thead><tr><th>Date</th><th>Game</th><th>Player</th><th>Age</th><th>Score</th><th>Accuracy</th><th>Median RT</th><th>Quality</th></tr></thead>
-          <tbody id="report-body"><tr><td colspan="8" class="empty">No saved results yet. Play a game first.</td></tr></tbody>
+          <thead><tr><th>Date</th><th>Module</th><th>Performance</th><th>Effort</th><th>Real-life</th><th>Notes</th></tr></thead>
+          <tbody id="report-body"><tr><td colspan="6" class="empty">No saved activity yet. Try a module.</td></tr></tbody>
         </table>
       </div>
     </div>
 
-    <p class="disclaimer">CogniPak is a cognitive skills practice/screening-support tool — <b>not a diagnosis</b>. No medical or psychological claims. For children/students, use anonymized IDs and get guardian/school consent before collecting data.</p>
+    <p class="disclaimer">CogniPak is a practice/support tool — not diagnosis or treatment. No manipulative reward loops, no punishment for missed days.</p>
   </div>
 
   <script>
-    function load(key, game) {
-      try { return (JSON.parse(localStorage.getItem(key) || '[]') || []).map(r => ({...r, game})); }
-      catch { return []; }
+    const KEYS = [
+      ['cognipak_quicktap_results','Quick Tap'],['cognipak_focusfinder_results','Focus Finder'],['cognipak_rememberit_results','Remember It'],
+      ['cognipak_numbersprint_results','Number Sprint'],['cognipak_patternshift_results','Pattern Shift'],['cognipak_cardmatch_results','Card Match'],
+      ['cognipak_logicmaster_results','Logic Master'],['cognipak_confidence_results','Confidence Builder'],['cognipak_mood_results','Mood Detective'],
+      ['cognipak_daily_results','Daily Mission'],['cognipak_move_results','Move & Win'],['cognipak_social_results','Social Quest']
+    ];
+    function load(key, game){ try { return (JSON.parse(localStorage.getItem(key)||'[]')||[]).map(r=>({...r, game:r.game||game})); } catch { return []; } }
+    function fmtDate(iso){ try { return new Date(iso).toLocaleString(); } catch { return iso||''; } }
+    function allRows(){ return KEYS.flatMap(([k,g])=>load(k,g)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')); }
+    function today(){ return new Date().toISOString().slice(0,10); }
+    function getDailyMinutes(rows){
+      const map={};
+      rows.forEach(r=>{ const d=(r.date||'').slice(0,10); if(!d) return; const m = Number(r.minutes)||0; map[d]=(map[d]||0)+m; });
+      rows.forEach(r=>{ const d=(r.date||'').slice(0,10); if(!d) return; if(!r.minutes) map[d]=(map[d]||0)+0.5; });
+      return map;
     }
-    function fmtDate(iso){ try { return new Date(iso).toLocaleString(); } catch { return iso || ''; } }
-    function render() {
-      const rows = [
-        ...load('cognipak_quicktap_results', 'Quick Tap'),
-        ...load('cognipak_focusfinder_results', 'Focus Finder'),
-      ].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,50);
+    function streak(daysMap){
+      let s=0; const d=new Date(); 
+      for(let i=0;i<365;i++){ const k=d.toISOString().slice(0,10); if((daysMap[k]||0)>0){ s++; d.setDate(d.getDate()-1); } else { if(i===0){ d.setDate(d.getDate()-1); continue;} break; } }
+      return s;
+    }
+    function renderKPIs(rows){
+      const days=getDailyMinutes(rows);
+      const t=today(); const minsToday=Math.round((days[t]||0)*10)/10;
+      const best = rows.reduce((m,r)=>Math.max(m, Number(r.score)||0),0);
+      document.getElementById('kpi-streak').textContent = String(streak(days));
+      document.getElementById('kpi-mins').textContent = String(minsToday);
+      document.getElementById('kpi-best').textContent = String(best);
+      document.getElementById('kpi-sessions').textContent = String(rows.length);
+      const wrap=document.getElementById('week-chart'); wrap.innerHTML='';
+      for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=d.toISOString().slice(0,10); const v=Math.min(15, days[k]||0); const h=Math.max(4, (v/15)*80);
+        const bar=document.createElement('div'); bar.className='bar'; bar.style.height=h+'px'; bar.title=k+': '+(Math.round((days[k]||0)*10)/10)+' min';
+        bar.innerHTML=`<span>${k.slice(5)}</span>`; wrap.appendChild(bar); }
+      const reward=document.getElementById('reward');
+      if(rows.length===0) reward.textContent='Welcome! Start with one 2-minute session. Small steps count.';
+      else if(minsToday>=5) reward.textContent='Nice work today — you reached your 5-minute goal. Consistency builds skill.';
+      else reward.textContent='You are making progress by showing up. Try one more short session when ready.';
+    }
+    function renderTable(rows){
+      const body=document.getElementById('report-body'); const summary=document.getElementById('report-summary');
+      const top=rows.slice(0,100);
+      if(!top.length){ body.innerHTML='<tr><td colspan="6" class="empty">No saved activity yet. Try a module.</td></tr>'; summary.innerHTML=''; return; }
+      const perf = top.filter(r=>typeof r.accuracyPct==='number');
+      const avgAcc = perf.length? Math.round(perf.reduce((s,r)=>s+(Number(r.accuracyPct)||0),0)/perf.length):0;
+      const effort = top.length;
+      const realLife = top.filter(r=>r.realLife===true || r.completed===true).length;
+      summary.innerHTML = `<span class="pill">Performance (avg accuracy): ${avgAcc}%</span><span class="pill">Effort (sessions/activities): ${effort}</span><span class="pill">Real-life progress: ${realLife}</span>`;
+      body.innerHTML = top.map(r=>{
+        const performance = (r.accuracyPct!=null? r.accuracyPct+'%':'-') + (r.score!=null? ' · score '+r.score:'');
+        const effortTxt = r.effortNote || (r.rounds? r.rounds+' round(s)':'completed');
+        const real = (r.realLife||r.completed)? '✅ Yes':'—';
+        const notes = r.sessionQuality || r.note || '';
+        return `<tr><td>${fmtDate(r.date)}</td><td>${r.game||''}</td><td>${performance}</td><td>${effortTxt}</td><td>${real}</td><td>${notes}</td></tr>`;
+      }).join('');
+    }
+    const plans = {
+      A:[{name:'Quick Tap (2 min)', href:'./games/quick-tap/dist/index.html', why:'Speed + control'},{name:'Remember It (2 min)', href:'./games/remember-it/dist/index.html', why:'Working memory'},{name:'Logic Master (2 min)', href:'./games/logic-master/dist/index.html', why:'Problem solving'}],
+      B:[{name:'Confidence Builder', href:'./games/confidence-builder/dist/index.html', why:'Self-efficacy'},{name:'Mood Detective', href:'./games/mood-detective/dist/index.html', why:'Emotion awareness'},{name:'Social Quest', href:'./games/social-quest/dist/index.html', why:'Social confidence'}],
+      C:[{name:'Daily Mission', href:'./games/daily-mission/dist/index.html', why:'Real-life action'},{name:'Move & Win', href:'./games/move-win/dist/index.html', why:'Movement'},{name:'Quick Tap (1 quick round)', href:'./games/quick-tap/dist/index.html', why:'Energy boost'}],
+    };
+    function renderPlan(){
+      const p = localStorage.getItem('cognipak_pathway') || 'A';
+      const list = plans[p] || plans.A;
+      document.getElementById('plan-title').textContent = p==='A' ? 'Cognitive activation plan' : p==='B' ? 'Psychological empowerment plan' : 'Behavioural activation plan';
+      document.getElementById('plan-sub').textContent = 'Do 1–3 small steps today. Any effort counts.';
+      document.getElementById('plan-list').innerHTML = list.map((it,i)=>`<div class="check"><span>${i+1}.</span><div><b>${it.name}</b> <span class="pill">${it.why}</span><div style="margin-top:6px"><a class="btn" style="padding:8px 14px;font-size:13px" href="${it.href}">Start</a></div></div></div>`).join('');
+    }
+    function renderAll(){ const rows=allRows(); renderKPIs(rows); renderTable(rows); renderPlan(); renderJourney(rows); }
+    const aud=document.getElementById('audience'); const path=document.getElementById('pathway');
+    try{ aud.value=localStorage.getItem('cognipak_audience')||'adult'; path.value=localStorage.getItem('cognipak_pathway')||'A'; }catch{};
+    document.getElementById('save-profile').addEventListener('click',()=>{ localStorage.setItem('cognipak_audience', aud.value); localStorage.setItem('cognipak_pathway', path.value); renderPlan(); document.getElementById('reward').textContent='Saved. Your plan is personalized.'; });
+    document.getElementById('new-plan').addEventListener('click',()=>{ const p=path.value||'A'; const arr=plans[p]; arr.push(arr.shift()); renderPlan(); document.getElementById('reward').textContent='Plan refreshed. Pick one small step.'; });
+    document.getElementById('refresh-report').addEventListener('click', renderAll);
+    renderAll();
+  </script>
 
-      const body = document.getElementById('report-body');
-      const summary = document.getElementById('report-summary');
-      if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="8" class="empty">No saved results yet. Play a game first.</td></tr>';
-        summary.innerHTML = '';
-        return;
-      }
-      const avgAcc = Math.round(rows.reduce((s,r)=>s+(Number(r.accuracyPct)||0),0)/rows.length);
-      const bestScore = Math.max(...rows.map(r=>Number(r.score)||0));
-      summary.innerHTML = `
-        <span class="pill">Sessions: ${rows.length}</span>
-        <span class="pill">Avg accuracy: ${avgAcc}%</span>
-        <span class="pill">Best score: ${bestScore}</span>
-      `;
-      body.innerHTML = rows.map(r => `
-        <tr>
-          <td>${fmtDate(r.date)}</td>
-          <td>${r.game}${r.mode ? ' <span style="color:#c9c0e6;font-size:12px">(' + r.mode + ')</span>' : ''}</td>
-          <td>${r.playerId || 'anonymous'}</td>
-          <td>${r.ageBand || ''}</td>
-          <td>${r.score ?? ''}</td>
-          <td>${r.accuracyPct ?? ''}%</td>
-          <td>${r.medianRtMs ? r.medianRtMs + ' ms' : '-'}</td>
-          <td>${r.sessionQuality || 'ok'}</td>
-        </tr>`).join('');
+  <script>
+    (()=>{ // CC0 procedural music + pack SFX helper
+      let musicOn=false, musicTimer=null, ac=null;
+      function ctx(){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ac=ac||new C(); if(ac.state==='suspended') ac.resume().catch(()=>{}); return ac; }
+      function note(f,d=0.18,g=0.03){ const c=ctx(); if(!c) return; const o=c.createOscillator(), gn=c.createGain(); o.type='triangle'; o.frequency.value=f; gn.gain.value=g; o.connect(gn); gn.connect(c.destination); o.start(); gn.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d); setTimeout(()=>{try{o.stop()}catch{}}, d*1000+30); }
+      const melody=[262,330,392,523,392,330,294,349,440,587,440,349,262,330,392,330];
+      function startMusic(){ if(musicTimer) return; musicOn=true; let i=0; musicTimer=setInterval(()=>{ if(!musicOn) return; note(melody[i%melody.length],0.16,0.018); if(i%4===0) note(melody[i%melody.length]/2,0.2,0.01); i++; }, 220); }
+      function stopMusic(){ musicOn=false; if(musicTimer){clearInterval(musicTimer); musicTimer=null;} }
+      window.cogniMusic={toggle(){ musicOn?stopMusic():startMusic(); return musicOn; }, start:startMusic, stop:stopMusic};
+      const btn=document.createElement('button'); btn.textContent='🎵 Music'; btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font:600 13px Fredoka,system-ui;cursor:pointer;backdrop-filter:blur(6px)';
+      btn.onclick=()=>{ const on=window.cogniMusic.toggle(); btn.textContent=on?'🔊 Music On':'🎵 Music'; };
+      document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(btn));
+      window.cogniSfx=(name)=>{ try{ const a=new Audio('./sfx/'+name); a.volume=0.35; a.play().catch(()=>{});}catch{} };
+    })();
+  </script>
+
+  <script>
+    function confettiBurst(){
+      for(let i=0;i<40;i++){
+        const d=document.createElement('div'); d.className='confetti'; d.style.left=(Math.random()*100)+'vw'; d.style.background=['#7cf4c4','#ffd36a','#ff8bd2','#7cc8ff','#fff'][Math.floor(Math.random()*5)]; d.style.animationDuration=(1.2+Math.random()*1.2)+'s'; d.style.transform=`rotate(${Math.random()*360}deg)`; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
     }
-    document.getElementById('refresh-report').addEventListener('click', render);
-    render();
+    function renderJourney(rows){
+      const nodes=[
+        {name:'Speed', keys:['Quick Tap','Number Sprint']},
+        {name:'Attention', keys:['Focus Finder']},
+        {name:'Memory', keys:['Remember It','Card Match']},
+        {name:'Logic', keys:['Logic Master','Pattern Shift']},
+        {name:'Confidence', keys:['Confidence Builder']},
+        {name:'Emotions', keys:['Mood Detective']},
+        {name:'Real Life', keys:['Daily Mission','Move & Win']},
+        {name:'Social', keys:['Social Quest']},
+      ];
+      const map=document.getElementById('journey-map'); map.innerHTML='';
+      let doneCount=0;
+      nodes.forEach(n=>{
+        const done = rows.some(r=>n.keys.includes(r.game));
+        if(done) doneCount++;
+        const el=document.createElement('div'); el.className='node'+(done?' done':'');
+        el.textContent=(done?'✅ ':'⬜ ')+n.name;
+        map.appendChild(el);
+      });
+      const coach=document.getElementById('coach-msg');
+      if(rows.length===0) coach.textContent='Hi! Pick one small mission today. Showing up counts.';
+      else if(doneCount>=6) coach.textContent='Amazing effort — you explored many skills. Keep going at your pace!';
+      else coach.textContent=`Nice progress: ${doneCount}/8 skill areas explored. Try one small step today.`;
+      if(doneCount>0 && !sessionStorage.getItem('cognipak_confetti_done')){ confettiBurst(); sessionStorage.setItem('cognipak_confetti_done','1'); }
+    }
   </script>
 </body>
 </html>
