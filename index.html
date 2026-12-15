@@ -1,108 +1,133 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#1a1033" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icon-192.svg" type="image/svg+xml" />
-    <title>CogniPak — Focus Finder (Attention)</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="app">
-      <canvas id="game-canvas"></canvas>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CogniPak — Brain Skills Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#120a24;--text:#f6f3ff;--muted:#c9c0e6;--accent:#7cf4c4;--card:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.14);}
+    *{box-sizing:border-box} body{margin:0;font-family:'Fredoka',system-ui,sans-serif;background:radial-gradient(ellipse at top,#3a1f6a 0%,#120a24 55%,#0a0614 100%);color:var(--text);min-height:100vh;}
+    .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px;}
+    .brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+    h1{font-size:48px;margin:8px 0 6px;line-height:1} .sub{color:var(--muted);font-size:18px;margin:0 0 28px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:20px 0 30px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));border:1px solid var(--border);border-radius:24px;padding:24px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,0.25)}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(124,244,196,0.15);color:var(--accent);font-size:12px;font-weight:700;margin-bottom:10px}
+    .card h2{margin:0 0 8px;font-size:28px} .card p{color:#e9e2ff;line-height:1.5;margin:0 0 16px}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:16px}
+    .btn{display:inline-block;background:linear-gradient(135deg,#7cf4c4,#4dd6a3);color:#0d2a20;text-decoration:none;padding:14px 22px;border-radius:14px;font-weight:700}
+    .btn:hover{filter:brightness(1.05)}
+    .btn.secondary{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid rgba(255,255,255,0.2)}
+    .section-title{font-size:24px;margin:10px 0 10px}
+    .report{margin-top:10px}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:left}
+    th{color:var(--muted);font-weight:600}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.1);font-size:12px}
+    .empty{color:var(--muted);padding:14px 0}
+    .disclaimer{margin-top:28px;font-size:12px;color:#b9b0d6;line-height:1.6}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">CogniPak</div>
+    <h1>Brain Skills Games</h1>
+    <p class="sub">3D practice games for Attention, Memory, and Speed. Professional, kid-friendly, and built for progress tracking.</p>
 
-      <div id="countdown" class="countdown hidden"><span id="countdown-text">3</span></div>
-      <div id="float-layer" class="float-layer"></div>
-
-      <div id="hud" class="hud hidden">
-        <div class="hud-left">
-          <div class="pill"><span class="label">Score</span> <span id="score">0</span></div>
-          <div class="pill"><span class="label">Streak</span> <span id="streak">0</span></div>
-        </div>
-        <div class="hud-center">
-          <div class="round-badge" id="mode-badge">FOCUS FINDER</div>
-          <div class="rule-banner" id="rule-banner">TAP GREEN • AVOID RED</div>
-        </div>
-        <div class="hud-right">
-          <div class="pill"><span class="label">Time</span> <span id="time">30</span>s</div>
-          <div class="pill"><span class="label">Median RT</span> <span id="rt">-</span></div>
-        </div>
-      </div>
-
-      <div id="overlay" class="overlay">
-        <div class="card">
-          <div class="brand">CogniPak</div>
-          <h1>Focus Finder</h1>
-          <p class="subtitle">Attention & Focus Practice</p>
-          <div class="instructions">
-            <div class="inst-row"><span class="icon">🎯</span><span>Tap only the <b style="color:#7cf4c4">GREEN</b> targets.</span></div>
-            <div class="inst-row"><span class="icon">🚫</span><span>Do NOT tap red traps — that costs points.</span></div>
-            <div class="inst-row"><span class="icon">🧠</span><span>Builds focus and self-control.</span></div>
-          </div>
-
-          <div class="setup">
-            <label class="field-label">Age band</label>
-            <div class="age-row" id="age-row">
-              <button class="age-btn" data-age="5-7">5-7</button>
-              <button class="age-btn selected" data-age="8-10">8-10</button>
-              <button class="age-btn" data-age="11-13">11-13</button>
-              <button class="age-btn" data-age="14+">14+</button>
-            </div>
-            <label class="field-label" for="player-id">Player ID (anonymous)</label>
-            <input id="player-id" class="text-input" maxlength="24" placeholder="e.g. S-12" />
-            <label class="check-row"><input type="checkbox" id="understood" checked /> I understood the instructions</label>
-            <label class="check-row"><input type="checkbox" id="high-quality" checked /> High graphics (bloom/FXAA)</label>
-            <label class="check-row"><input type="checkbox" id="sound-on" checked /> Sound effects</label>
-
-            <label class="field-label">Theme</label>
-            <div class="age-row" id="theme-row">
-              <button class="age-btn theme-btn selected" data-theme="space">Space</button>
-              <button class="age-btn theme-btn" data-theme="jungle">Jungle</button>
-              <button class="age-btn theme-btn" data-theme="sunset">Sunset</button>
-            </div>
-
-            <label class="field-label">Mode</label>
-            <div class="age-row" id="mode-row">
-              <button class="age-btn mode-btn selected" data-mode="classic">Classic</button>
-              <button class="age-btn mode-btn" data-mode="challenge">Challenge (rule switch)</button>
-            </div>
-          </div>
-
-          <div class="btn-row">
-            <button id="start-btn" class="btn-primary">Start Practice</button>
-            <button id="install-btn" class="btn-secondary hidden">Install App</button>
-          </div>
-          <p class="disclaimer">Practice tool — not a diagnosis. For learning support only.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="tag">SPEED</div>
+        <h2>Quick Tap</h2>
+        <p>Tap glowing targets as fast as you can. Trains reaction speed and quick processing.</p>
+        <div class="meta">Ages 5+ · 3D · Practice round · CSV export</div>
+        <div class="row">
+          <a class="btn" href="./games/quick-tap/dist/index.html">Play</a>
+          <a class="btn secondary" href="./games/quick-tap/">Dev folder</a>
         </div>
       </div>
 
-      <div id="results" class="overlay hidden">
-        <div class="card results-card">
-          <div class="brand">CogniPak</div>
-          <h2>Round Complete!</h2>
-          <div class="stars" id="stars">⭐⭐⭐</div>
-          <div class="stats-grid">
-            <div class="stat"><div class="stat-value" id="r-score">0</div><div class="stat-label">Score</div></div>
-            <div class="stat"><div class="stat-value" id="r-hits">0</div><div class="stat-label">Hits</div></div>
-            <div class="stat"><div class="stat-value" id="r-misses">0</div><div class="stat-label">Misses</div></div>
-            <div class="stat"><div class="stat-value" id="r-median">-</div><div class="stat-label">Median RT</div></div>
-            <div class="stat"><div class="stat-value" id="r-best">-</div><div class="stat-label">Best RT</div></div>
-            <div class="stat"><div class="stat-value" id="r-acc">-</div><div class="stat-label">Accuracy</div></div>
-          </div>
-          <p id="r-message" class="message"></p>
-          <p id="r-quality" class="quality"></p>
-          <div class="btn-row">
-            <button id="again-btn" class="btn-primary">Play Again</button>
-            <button id="export-btn" class="btn-secondary">Export CSV</button>
-          </div>
-          <p class="disclaimer">Practice tool — not a diagnosis. Compare to your own past scores.</p>
+      <div class="card">
+        <div class="tag">ATTENTION</div>
+        <h2>Focus Finder</h2>
+        <p>Tap green targets and avoid red traps. Trains focus, self-control, and rule switching (Challenge mode).</p>
+        <div class="meta">Ages 5+ · Go/No-Go + Challenge · CSV export</div>
+        <div class="row">
+          <a class="btn" href="./games/focus-finder/dist/index.html">Play</a>
+          <a class="btn secondary" href="./games/focus-finder/">Dev folder</a>
         </div>
+      </div>
+
+      <div class="card" style="opacity:0.85">
+        <div class="tag">MEMORY</div>
+        <h2>Remember It</h2>
+        <p>Remember and repeat the sequence. Trains working memory.</p>
+        <div class="meta">Play · Game 3</div>
+        <span class="pill" style="background: rgba(124,244,196,0.2); border-color: #7cf4c4; color: #7cf4c4;">Play</span>
       </div>
     </div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+
+    <div class="card report">
+      <div class="row" style="justify-content:space-between;">
+        <h2 class="section-title" style="margin:0">Combined Progress Report</h2>
+        <button class="btn secondary" id="refresh-report" type="button">Refresh</button>
+      </div>
+      <p style="color:var(--muted);margin:8px 0 14px">Shows saved results from this browser (same site/origin). Use CSV export in each game for records.</p>
+      <div id="report-summary" class="row" style="margin-bottom:12px"></div>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Date</th><th>Game</th><th>Player</th><th>Age</th><th>Score</th><th>Accuracy</th><th>Median RT</th><th>Quality</th></tr></thead>
+          <tbody id="report-body"><tr><td colspan="8" class="empty">No saved results yet. Play a game first.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="disclaimer">CogniPak is a cognitive skills practice/screening-support tool — <b>not a diagnosis</b>. No medical or psychological claims. For children/students, use anonymized IDs and get guardian/school consent before collecting data.</p>
+  </div>
+
+  <script>
+    function load(key, game) {
+      try { return (JSON.parse(localStorage.getItem(key) || '[]') || []).map(r => ({...r, game})); }
+      catch { return []; }
+    }
+    function fmtDate(iso){ try { return new Date(iso).toLocaleString(); } catch { return iso || ''; } }
+    function render() {
+      const rows = [
+        ...load('cognipak_quicktap_results', 'Quick Tap'),
+        ...load('cognipak_focusfinder_results', 'Focus Finder'),
+      ].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,50);
+
+      const body = document.getElementById('report-body');
+      const summary = document.getElementById('report-summary');
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="8" class="empty">No saved results yet. Play a game first.</td></tr>';
+        summary.innerHTML = '';
+        return;
+      }
+      const avgAcc = Math.round(rows.reduce((s,r)=>s+(Number(r.accuracyPct)||0),0)/rows.length);
+      const bestScore = Math.max(...rows.map(r=>Number(r.score)||0));
+      summary.innerHTML = `
+        <span class="pill">Sessions: ${rows.length}</span>
+        <span class="pill">Avg accuracy: ${avgAcc}%</span>
+        <span class="pill">Best score: ${bestScore}</span>
+      `;
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${fmtDate(r.date)}</td>
+          <td>${r.game}${r.mode ? ' <span style="color:#c9c0e6;font-size:12px">(' + r.mode + ')</span>' : ''}</td>
+          <td>${r.playerId || 'anonymous'}</td>
+          <td>${r.ageBand || ''}</td>
+          <td>${r.score ?? ''}</td>
+          <td>${r.accuracyPct ?? ''}%</td>
+          <td>${r.medianRtMs ? r.medianRtMs + ' ms' : '-'}</td>
+          <td>${r.sessionQuality || 'ok'}</td>
+        </tr>`).join('');
+    }
+    document.getElementById('refresh-report').addEventListener('click', render);
+    render();
+  </script>
+</body>
 </html>
