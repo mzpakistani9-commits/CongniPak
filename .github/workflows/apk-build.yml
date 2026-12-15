@@ -8,7 +8,7 @@ on:
 jobs:
   build-apks:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: "Checkout repository"
@@ -104,4 +104,59 @@ jobs:
         with:
           name: remember-it-apk
           path: games/remember-it/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: "Build Number Sprint APK (web build)"
+        working-directory: ./games/number-sprint
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Pattern Shift APK (web build)"
+        working-directory: ./games/pattern-shift
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Card Match APK (web build)"
+        working-directory: ./games/card-match
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Logic Master APK (web build)"
+        working-directory: ./games/logic-master
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Confidence Builder APK (web build)"
+        working-directory: ./games/confidence-builder
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Mood Detective APK (web build)"
+        working-directory: ./games/mood-detective
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Daily Mission APK (web build)"
+        working-directory: ./games/daily-mission
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Move & Win APK (web build)"
+        working-directory: ./games/move-win
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Build Social Quest APK (web build)"
+        working-directory: ./games/social-quest
+        run: npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build
+
+      - name: "Upload All Web Builds"
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-builds
+          path:
+            - games/quick-tap/dist/**
+            - games/focus-finder/dist/**
+            - games/remember-it/dist/**
+            - games/number-sprint/dist/**
+            - games/pattern-shift/dist/**
+            - games/card-match/dist/**
+            - games/logic-master/dist/**
+            - games/confidence-builder/dist/**
+            - games/mood-detective/dist/**
+            - games/daily-mission/dist/**
+            - games/move-win/dist/**
+            - games/social-quest/dist/**
           retention-days: 30
