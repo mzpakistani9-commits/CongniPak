@@ -30,15 +30,15 @@ jobs:
 
       - name: "Build Quick Tap web"
         working-directory: ./games/quick-tap
-        run: npm ci && npm run build
+        run: npm install --no-audit --no-fund && npm run build
 
       - name: "Build Focus Finder web"
         working-directory: ./games/focus-finder
-        run: npm ci && npm run build
+        run: npm install --no-audit --no-fund && npm run build
 
       - name: "Build Remember It web"
         working-directory: ./games/remember-it
-        run: npm ci && npm run build
+        run: npm install --no-audit --no-fund && npm run build
 
       - name: "Capacitor setup Quick Tap"
         working-directory: ./games/quick-tap
