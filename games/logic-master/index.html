@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120a24">
+  <title>Logic Master — CogniPak</title>
+  <link rel="icon" href="../../icon-192.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./logic-master.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <a class="back-link" href="../../index.html">← CogniPak home</a>
+    <header>
+      <p class="eyebrow">COGNIPAK · LOGIC PRACTICE</p>
+      <h1>Logic Master</h1>
+      <p class="intro">Find the rule, then choose the number that comes next. Practice at your own pace.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="game-title">
+      <div class="topline">
+        <span id="round-label">Ready when you are</span>
+        <span>Score <strong id="score">0</strong></span>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progress"></div></div>
+      <h2 id="game-title">What number comes next?</h2>
+      <p class="sequence" id="sequence" aria-live="polite">Start a round to get your first pattern.</p>
+      <div class="choices" id="choices" aria-label="Answer choices"></div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button class="primary" id="start" type="button">Start 10 puzzles</button>
+        <button class="primary" id="next" type="button" hidden>Next puzzle</button>
+      </div>
+    </section>
+
+    <section class="panel results" id="results" aria-live="polite" hidden>
+      <h2>Round complete</h2>
+      <p id="summary"></p>
+      <button class="primary" id="again" type="button">Play again</button>
+    </section>
+
+    <p class="note">Practice activity only — not a diagnostic or clinical assessment. Your results are saved in this browser.</p>
+  </main>
+</body>
+</html>

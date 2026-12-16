@@ -23,6 +23,7 @@
     .meta{font-size:12px;color:var(--muted);margin-bottom:14px}
     .btn{display:inline-block;background:linear-gradient(135deg,#7cf4c4,#4dd6a3);color:#0d2a20;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700;border:none;cursor:pointer;font-family:inherit}
     .btn:hover{filter:brightness(1.05)} .btn.secondary{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid rgba(255,255,255,0.2)}
+    .btn.disabled{background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--border);cursor:default}
     .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
     .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.1);font-size:12px;margin:2px}
     .section-title{font-size:24px;margin:10px 0 10px}
@@ -137,25 +138,24 @@
 
     <h2 class="section-title">Pathways</h2>
     <div class="pathways">
-      <div class="path"><h3>Pathway A — Cognitive activation</h3><p>For boredom, poor concentration, reduced engagement.<br><b>Focus Finder + Quick Tap + Remember It + Logic Master</b></p></div>
-      <div class="path"><h3>Pathway B — Psychological empowerment</h3><p>For low self-esteem, low confidence, perceived helplessness.<br><b>Confidence Builder + Mood Detective + Social Quest</b></p></div>
-      <div class="path"><h3>Pathway C — Behavioural activation</h3><p>For inactivity, low motivation, reduced daily engagement.<br><b>Daily Mission + Move &amp; Win + real-life tracking</b></p></div>
+      <div class="path"><h3>Pathway A — Cognitive activation</h3><p>For concentration, working memory, and problem-solving practice.<br><b>Focus Finder + Remember It + Logic Master</b></p></div>
+      <div class="path"><h3>Pathway B — Confidence &amp; wellbeing</h3><p>Use a short attention or logic challenge, then note one thing you handled well.<br><b>Focus Finder + Logic Master</b></p></div>
+      <div class="path"><h3>Pathway C — Small steps</h3><p>Choose one manageable memory or reasoning challenge and finish it at your own pace.<br><b>Remember It + Logic Master</b></p></div>
     </div>
 
     <h2 class="section-title" id="modules">Games &amp; Modules</h2>
     <div class="grid">
-      <div class="card"><div class="tag">SPEED</div><h2>Quick Tap</h2><p>Reaction speed + self-control. Fast, satisfying rounds.</p><div class="meta">Accuracy · RT · commission/omission errors</div><a class="btn" href="./games/quick-tap/dist/index.html">Play</a></div>
       <div class="card"><div class="tag">ATTENTION</div><h2>Focus Finder</h2><p>Find targets, ignore traps, handle rule switches.</p><div class="meta">Selective attention · control</div><a class="btn" href="./games/focus-finder/dist/index.html">Play</a></div>
       <div class="card"><div class="tag">MEMORY</div><h2>Remember It</h2><p>Repeat growing sequences. Beat your own span.</p><div class="meta">Working memory span</div><a class="btn" href="./games/remember-it/dist/index.html">Play</a></div>
-      <div class="card"><div class="tag">LOGIC</div><h2>Logic Master</h2><p>Patterns and puzzles that adapt to your level.</p><div class="meta">Attempts · solutions · time</div><a class="btn" href="./games/logic-master/dist/index.html">Play</a></div>
-      <div class="card"><div class="tag">NUMBER</div><h2>Number Sprint</h2><p>Quick mental math under time pressure.</p><div class="meta">Processing speed · number sense</div><a class="btn" href="./games/number-sprint/dist/index.html">Play</a></div>
-      <div class="card"><div class="tag">FLEXIBILITY</div><h2>Pattern Shift</h2><p>Rules change — switch your thinking fast.</p><div class="meta">Task switching</div><a class="btn" href="./games/pattern-shift/dist/index.html">Play</a></div>
-      <div class="card"><div class="tag">VISUAL</div><h2>Card Match</h2><p>Remember positions and match pairs.</p><div class="meta">Visual-spatial memory</div><a class="btn" href="./games/card-match/dist/index.html">Play</a></div>
-      <div class="card"><div class="tag">CONFIDENCE</div><h2>Confidence Builder</h2><p>Small challenge, strengths, realistic self-talk.</p><div class="meta">Self-efficacy rating</div><a class="btn" href="./games/confidence-builder/dist/index.html">Open</a></div>
-      <div class="card"><div class="tag">EMOTIONS</div><h2>Mood Detective</h2><p>Name feelings and choose helpful coping responses.</p><div class="meta">Emotion awareness</div><a class="btn" href="./games/mood-detective/dist/index.html">Open</a></div>
-      <div class="card"><div class="tag">REAL LIFE</div><h2>Daily Mission</h2><p>One small real-world action. Small steps count.</p><div class="meta">Activity completion</div><a class="btn" href="./games/daily-mission/dist/index.html">Open</a></div>
-      <div class="card"><div class="tag">MOVEMENT</div><h2>Move &amp; Win</h2><p>Gentle movement timer and activity log.</p><div class="meta">Minutes · consistency</div><a class="btn" href="./games/move-win/dist/index.html">Open</a></div>
-      <div class="card"><div class="tag">SOCIAL</div><h2>Social Quest</h2><p>Practice safe, respectful social choices.</p><div class="meta">Confidence rating</div><a class="btn" href="./games/social-quest/dist/index.html">Open</a></div>
+      <div class="card"><div class="tag">LOGIC</div><h2>Logic Master</h2><p>Work out number and pattern rules through short multiple-choice puzzles.</p><div class="meta">Accuracy · puzzles solved · time</div><a class="btn" href="./games/logic-master/index.html">Play</a></div>
+      <div class="card"><div class="tag">NUMBER</div><h2>Number Sprint</h2><p>Quick mental math under time pressure.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">FLEXIBILITY</div><h2>Pattern Shift</h2><p>Rules change — switch your thinking fast.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">VISUAL</div><h2>Card Match</h2><p>Remember positions and match pairs.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">CONFIDENCE</div><h2>Confidence Builder</h2><p>Small challenge, strengths, realistic self-talk.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">EMOTIONS</div><h2>Mood Detective</h2><p>Name feelings and choose helpful coping responses.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">REAL LIFE</div><h2>Daily Mission</h2><p>One small real-world action. Small steps count.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">MOVEMENT</div><h2>Move &amp; Win</h2><p>Gentle movement timer and activity log.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
+      <div class="card"><div class="tag">SOCIAL</div><h2>Social Quest</h2><p>Practice safe, respectful social choices.</p><div class="meta">Coming soon</div><span class="btn disabled" aria-disabled="true">Coming soon</span></div>
     </div>
 
     <div class="card" style="margin-bottom:18px">
@@ -186,7 +186,7 @@
 
   <script>
     const KEYS = [
-      ['cognipak_quicktap_results','Quick Tap'],['cognipak_focusfinder_results','Focus Finder'],['cognipak_rememberit_results','Remember It'],
+      ['cognipak_quicktap_results','Quick Tap (archived)'],['cognipak_focusfinder_results','Focus Finder'],['cognipak_rememberit_results','Remember It'],
       ['cognipak_numbersprint_results','Number Sprint'],['cognipak_patternshift_results','Pattern Shift'],['cognipak_cardmatch_results','Card Match'],
       ['cognipak_logicmaster_results','Logic Master'],['cognipak_confidence_results','Confidence Builder'],['cognipak_mood_results','Mood Detective'],
       ['cognipak_daily_results','Daily Mission'],['cognipak_move_results','Move & Win'],['cognipak_social_results','Social Quest']
@@ -241,9 +241,9 @@
       }).join('');
     }
     const plans = {
-      A:[{name:'Quick Tap (2 min)', href:'./games/quick-tap/dist/index.html', why:'Speed + control'},{name:'Remember It (2 min)', href:'./games/remember-it/dist/index.html', why:'Working memory'},{name:'Logic Master (2 min)', href:'./games/logic-master/dist/index.html', why:'Problem solving'}],
-      B:[{name:'Confidence Builder', href:'./games/confidence-builder/dist/index.html', why:'Self-efficacy'},{name:'Mood Detective', href:'./games/mood-detective/dist/index.html', why:'Emotion awareness'},{name:'Social Quest', href:'./games/social-quest/dist/index.html', why:'Social confidence'}],
-      C:[{name:'Daily Mission', href:'./games/daily-mission/dist/index.html', why:'Real-life action'},{name:'Move & Win', href:'./games/move-win/dist/index.html', why:'Movement'},{name:'Quick Tap (1 quick round)', href:'./games/quick-tap/dist/index.html', why:'Energy boost'}],
+      A:[{name:'Focus Finder', href:'./games/focus-finder/dist/index.html', why:'Attention control'},{name:'Remember It', href:'./games/remember-it/dist/index.html', why:'Working memory'},{name:'Logic Master', href:'./games/logic-master/index.html', why:'Problem solving'}],
+      B:[{name:'Logic Master', href:'./games/logic-master/index.html', why:'A manageable challenge'},{name:'Focus Finder', href:'./games/focus-finder/dist/index.html', why:'Practice attention'},{name:'Remember It', href:'./games/remember-it/dist/index.html', why:'Build on your own progress'}],
+      C:[{name:'Remember It', href:'./games/remember-it/dist/index.html', why:'Choose your pace'},{name:'Logic Master', href:'./games/logic-master/index.html', why:'One small puzzle'},{name:'Focus Finder', href:'./games/focus-finder/dist/index.html', why:'Try a short round'}],
     };
     function renderPlan(){
       const p = localStorage.getItem('cognipak_pathway') || 'A';
@@ -258,7 +258,7 @@
     document.getElementById('save-profile').addEventListener('click',()=>{ localStorage.setItem('cognipak_audience', aud.value); localStorage.setItem('cognipak_pathway', path.value); renderPlan(); document.getElementById('reward').textContent='Saved. Your plan is personalized.'; });
     document.getElementById('new-plan').addEventListener('click',()=>{ const p=path.value||'A'; const arr=plans[p]; arr.push(arr.shift()); renderPlan(); document.getElementById('reward').textContent='Plan refreshed. Pick one small step.'; });
     document.getElementById('refresh-report').addEventListener('click', renderAll);
-    renderAll();
+    document.addEventListener('DOMContentLoaded', renderAll, { once: true });
   </script>
 
   <script>
@@ -284,7 +284,6 @@
     }
     function renderJourney(rows){
       const nodes=[
-        {name:'Speed', keys:['Quick Tap','Number Sprint']},
         {name:'Attention', keys:['Focus Finder']},
         {name:'Memory', keys:['Remember It','Card Match']},
         {name:'Logic', keys:['Logic Master','Pattern Shift']},

@@ -26,10 +26,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build Quick Tap
-        working-directory: games/quick-tap
-        run: npm ci && npm run build
-
       - name: Build Focus Finder
         working-directory: games/focus-finder
         run: npm ci && npm run build
@@ -40,11 +36,11 @@ jobs:
 
       - name: Assemble Pages site
         run: |
-          mkdir -p site/games/quick-tap/dist site/games/focus-finder/dist site/games/remember-it/dist
+          mkdir -p site/games/focus-finder/dist site/games/remember-it/dist site/games/logic-master
           cp index.html manifest.webmanifest sw.js icon-192.svg icon-512.svg site/
-          cp -R games/quick-tap/dist/. site/games/quick-tap/dist/
           cp -R games/focus-finder/dist/. site/games/focus-finder/dist/
           cp -R games/remember-it/dist/. site/games/remember-it/dist/
+          cp -R games/logic-master/. site/games/logic-master/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
