@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-CogniPak game gate: opens a built game, presses Start, fails on any error.
+CogniPak Focus Finder gate: opens the built game, presses Start, fails on any error.
 
 Setup (once):  pip install pillow playwright && python3 -m playwright install chromium
-Usage:         python3 tools/probe.py games/quick-tap/dist
-               python3 tools/probe.py games/focus-finder/dist
+Usage:         python3 tools/probe.py games/focus-finder/dist
 Exit code 0 = PASS, 1 = FAIL. A phase is NOT done until this passes.
 """
 import sys, threading, http.server, socketserver, functools

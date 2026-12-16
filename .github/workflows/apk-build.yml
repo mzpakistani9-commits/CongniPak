@@ -50,10 +50,6 @@ jobs:
       - name: "Install Capacitor CLI"
         run: npm install -g @capacitor/cli@5
 
-      - name: "Build Quick Tap web"
-        working-directory: ./games/quick-tap
-        run: npm install --no-audit --no-fund && npm run build
-
       - name: "Build Focus Finder web"
         working-directory: ./games/focus-finder
         run: npm install --no-audit --no-fund && npm run build
@@ -61,17 +57,6 @@ jobs:
       - name: "Build Remember It web"
         working-directory: ./games/remember-it
         run: npm install --no-audit --no-fund && npm run build
-
-      - name: "Capacitor setup Quick Tap"
-        working-directory: ./games/quick-tap
-        run: |
-          npm install @capacitor/core@5 @capacitor/android@5
-          rm -f capacitor.config.ts
-          cat > capacitor.config.json << 'JSON'
-          {"appId":"com.cognipak.quicktap","appName":"Quick Tap","webDir":"dist","bundledWebRuntime":false}
-          JSON
-          npx cap add android || true
-          npx cap sync android
 
       - name: "Capacitor setup Focus Finder"
         working-directory: ./games/focus-finder
@@ -94,31 +79,6 @@ jobs:
           JSON
           npx cap add android || true
           npx cap sync android
-
-      - name: "Retry: Build Quick Tap APK (up to 3 attempts)"
-        working-directory: ./games/quick-tap/android
-        run: |
-          for attempt in 1 2 3; do
-            echo "=== Attempt $attempt: Quick Tap APK ==="
-            if [ -d "$PWD" ]; then
-              if chmod +x gradlew && ./gradlew assembleDebug --no-daemon --no-parallel; then
-                echo "=== SUCCESS on attempt $attempt ==="
-                break
-              else
-                echo "=== Attempt $attempt failed, retrying in 15s... ==="
-                if [ "$attempt" -lt 3 ]; then
-                  sleep 15
-                fi
-              fi
-            else
-              echo "=== Android directory not found, checking path ==="
-              ls -la $PWD
-            fi
-          done
-          if [ "$attempt" -eq 3 ]; then
-            echo "=== ALL 3 ATTEMPTS FAILED ==="
-            exit 1
-          fi
 
       - name: "Retry: Build Focus Finder APK (up to 3 attempts)"
         working-directory: ./games/focus-finder/android
@@ -170,13 +130,6 @@ jobs:
             exit 1
           fi
 
-      - name: "Upload Quick Tap APK"
-        uses: actions/upload-artifact@v6
-        with:
-          name: quick-tap-apk
-          path: games/quick-tap/android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
-
       - name: "Upload Focus Finder APK"
         uses: actions/upload-artifact@v6
         with:
@@ -193,8 +146,8 @@ jobs:
 
       - name: "Build Web Dist for all modules"
         run: |
-          modules="quick-tap focus-finder remember-it number-sprint pattern-shift card-match logic-master confidence-builder mood-detective daily-mission move-win social-quest"
+          modules="focus-finder remember-it"
           for m in $modules; do
             echo "Building $m..."
-            (cd games/$m && npm install --no-audit --no-fund && npx vite build 2>/dev/null || npx vite build) || true
+            (cd games/$m && npm install --no-audit --no-fund && npm run build)
           done

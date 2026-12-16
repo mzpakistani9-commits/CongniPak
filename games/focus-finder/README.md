@@ -1,13 +1,13 @@
-# CogniPak — Quick Tap (Game 1)
+# CogniPak — Focus Finder
 
-**Skill:** Speed / Reaction Time (supports quick processing)  
+**Skill:** Selective attention and response control
 **Stack:** Babylon.js + Vite + TypeScript  
 **Status:** Playable MVP (improved)
 
 ## Run
 
 ```bash
-cd /home/zubair/cognipak-games/games/quick-tap
+cd games/focus-finder
 npm install
 npm run dev
 ```
@@ -22,7 +22,7 @@ npm run preview
 ## Current features
 - 3D arena (Babylon.js): raised stage, neon rings, pillars with glow orbs, starfield, sky dome + fog, 3-point lighting, shadows, glow layer, particles
 - **Real 3D targets:** Kenney Blocky Characters (CC0 GLB) loaded as targets (random character each spawn) with animated pop/bob; procedural bot fallback
-- Tap/click targets as fast as possible
+- Tap/click targets that match the current rule and ignore distractors
 - **3-2-1-GO countdown** + practice round (3 targets) before real round
 - **Age bands** (5-7 / 8-10 / 11-13 / 14+) adjust speed, target size, round length
 - **Game feel:** combo popups, camera shake, hit/miss bursts, SFX (Kenney CC0)

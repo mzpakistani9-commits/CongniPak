@@ -104,7 +104,7 @@
     function renderReport() {
       const rows = [
         ...load('cognipak_rememberit_results').map(r => ({...r, game: 'Remember It'})),
-        ...load('cognipak_quicktap_results').map(r => ({...r, game: 'Quick Tap'})),
+        ...load('cognipak_quicktap_results').map(r => ({...r, game: 'Quick Tap (archived)'})),
         ...load('cognipak_focusfinder_results').map(r => ({...r, game: 'Focus Finder'})),
       ].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,50);
 
