@@ -1,76 +1,218 @@
-// Remember It — Working Memory Game
-import './style.css';
-import { Engine } from '@babylonjs/core/Engines/engine';
-import { Scene } from '@babylonjs/core/scene';
-import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
-import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
-import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
-import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
-import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { Mesh } from '@babylonjs/core/Meshes/mesh';
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
-import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
-import { GlowLayer } from '@babylonjs/core/Layers/glowLayer';
-import { EasingFunction } from '@babylonjs/core/Animations/easing';
-import { SceneLoader } from '@babylonjs/core/Loading/sceneLoader';
-import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
-import '@babylonjs/core/Animations/animatable';
-
-// ---------- Globals ----------
-let soundOn = true;
-let selectedAge: '5-7' | '8-10' | '11-13' | '14+' = '8-10';
-let selectedMode: 'practice' | 'real' = 'practice';
-let hq = true; // high-quality toggle (bloom/FXAA)
-let musicOn = true; // background music toggle
-let audioContext: any = null;
-let perfectRound = false; // perfect round bonus flag
-let perfectBonus = 0; // perfect round bonus amount
-
-// ---------- Age config ----------
-type AgeBand = '5-7' | '8-10' | '11-13' | '14+';
-type AgeConfig = { roundSeconds: number; spawnMin: number; spawnMax: number; lifetime: number; targetScale: number; label: string };
-const AGE_CONFIG: Record<AgeBand, AgeConfig> = {
-  '5-7':   { roundSeconds: 25, spawnMin: 800, spawnMax: 1400, lifetime: 2600, targetScale: 1.4, label: 'Ages 5-7 (Easy)' },
-  '8-10':  { roundSeconds: 30, spawnMin: 600, spawnMax: 1150, lifetime: 1900, targetScale: 1.2, label: 'Ages 8-10' },
-  '11-13': { roundSeconds: 35, spawnMin: 450, spawnMax: 900, lifetime: 1500, targetScale: 1.0, label: 'Ages 11-13' },
-  '14+':   { roundSeconds: 40, spawnMin: 350, spawnMax: 750, lifetime: 1200, targetScale: 0.85, label: 'Ages 14+' },
+type SessionResult = {
+  date: string;
+  game: string;
+  playerId: string;
+  ageBand: string;
+  score: number;
+  accuracyPct: number;
+  medianRtMs: number | null;
+  sessionQuality: string;
+  rounds: number;
 };
-const getConfig = () => AGE_CONFIG[selectedAge];
 
-// ---------- DOM Elements ----------
-const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
-const overlay = document.getElementById('overlay') as HTMLDivElement;
-const resultsEl = document.getElementById('results') as HTMLDivElement;
-const hud = document.getElementById('hud') as HTMLDivElement;
-const scoreEl = document.getElementById('score')!;
-const streakEl = document.getElementById('streak')!;
-const timeEl = document.getElementById('time')!;
-const rtEl = document.getElementById('rt')!;
-const modeBadge = document.getElementById('mode-badge')!;
-const startBtn = document.getElementById('start-btn') as HTMLButtonElement;
-const againBtn = document.getElementById('again-btn') as HTMLButtonElement;
-const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
-const playerIdInput = document.getElementById('player-id') as HTMLInputElement;
-const understoodInput = document.getElementById('understood') as HTMLInputElement;
-const countdownEl = document.getElementById('countdown') as HTMLDivElement;
-const countdownText = document.getElementById('countdown-text') as HTMLElement;
-const seqDisplay = document.getElementById('seq-display')!;
+const startButton = document.getElementById('start-btn') as HTMLButtonElement;
+const exportButton = document.getElementById('export-btn') as HTMLButtonElement;
+const scoreElement = document.getElementById('score') as HTMLElement;
+const streakElement = document.getElementById('streak') as HTMLElement;
+const sequenceDisplay = document.getElementById('seq-display') as HTMLElement;
+const statusElement = document.getElementById('game-status') as HTMLElement;
+const pads = Array.from(document.querySelectorAll<HTMLButtonElement>('.memory-pad'));
+const storageKey = 'cognipak_rememberit_results';
 
-// Load settings from localStorage
-function loadSettings() {
-  try { const S = localStorage.getItem('cognipak_rememberit_settings'); if (!S) return; const s = JSON.parse(S);
-    if (s.age) selectedAge = s.age;
-    if (s.sound !== undefined) soundOn = s.sound;
-  } catch {}
+let active = false;
+let showingSequence = false;
+let sequence: number[] = [];
+let inputIndex = 0;
+let score = 0;
+let rounds = 0;
+let correctInputs = 0;
+let totalInputs = 0;
+let inputStartedAt = 0;
+let reactionTimes: number[] = [];
+let lastResult: SessionResult | null = null;
+let roundToken = 0;
+
+const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
+
+function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
 }
 
-
-function scheduleNextSequence() {
-  const count = practiceMode ? 1 : 1 + Math.floor(streak / 2);
-  for (let i = 0; i < count; i++) { sequence.push(randPick(LANES)); }
-  renderSequence();
-  playSequence();
+function renderProgress() {
+  sequenceDisplay.replaceChildren();
+  for (let index = 0; index < sequence.length; index++) {
+    const item = document.createElement('span');
+    item.className = 'seq-item';
+    item.textContent = showingSequence ? '' : index < inputIndex ? '✓' : '?';
+    if (!showingSequence && index < inputIndex) item.classList.add('correct');
+    sequenceDisplay.append(item);
+  }
 }
-// ---------- DOM listeners
+
+function setPadsEnabled(enabled: boolean) {
+  pads.forEach(pad => { pad.disabled = !enabled; });
+}
+
+async function flashPad(padIndex: number, token: number) {
+  const pad = pads[padIndex];
+  if (!pad) return;
+  pad.classList.add('active');
+  await wait(440);
+  pad.classList.remove('active');
+  await wait(180);
+  if (token !== roundToken) return;
+}
+
+async function showSequence() {
+  showingSequence = true;
+  setPadsEnabled(false);
+  sequenceDisplay.textContent = 'Watch the sequence...';
+  statusElement.textContent = `Round ${rounds + 1}: watch carefully.`;
+  const token = roundToken;
+  await wait(450);
+  for (const padIndex of sequence) {
+    if (!active || token !== roundToken) return;
+    await flashPad(padIndex, token);
+  }
+  if (!active || token !== roundToken) return;
+  showingSequence = false;
+  inputIndex = 0;
+  inputStartedAt = performance.now();
+  renderProgress();
+  statusElement.textContent = 'Your turn: repeat the pattern.';
+  setPadsEnabled(true);
+}
+
+function beginRound() {
+  sequence.push(Math.floor(Math.random() * pads.length));
+  renderProgress();
+  void showSequence();
+}
+
+function saveResult() {
+  const accuracyPct = totalInputs
+    ? Math.round((correctInputs / totalInputs) * 100)
+    : 0;
+  lastResult = {
+    date: new Date().toISOString(),
+    game: 'Remember It',
+    playerId: 'anonymous',
+    ageBand: 'not collected',
+    score,
+    accuracyPct,
+    medianRtMs: median(reactionTimes),
+    sessionQuality: rounds ? 'ok' : 'low attempts / incomplete',
+    rounds,
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (!Array.isArray(saved)) throw new TypeError('Saved results are not a list.');
+    saved.push(lastResult);
+    localStorage.setItem(storageKey, JSON.stringify(saved.slice(-200)));
+  } catch (error) {
+    console.error('Could not save Remember It results.', error);
+    statusElement.textContent = 'Game finished, but this session could not be saved on this device.';
+  }
+  exportButton.disabled = false;
+  document.getElementById('refresh-report')?.dispatchEvent(new Event('click'));
+}
+
+function finishGame(message: string) {
+  active = false;
+  showingSequence = false;
+  roundToken++;
+  setPadsEnabled(false);
+  pads.forEach(pad => pad.classList.remove('active'));
+  startButton.disabled = false;
+  startButton.textContent = 'Play Again';
+  statusElement.textContent = message;
+  saveResult();
+}
+
+function handlePadTap(padIndex: number) {
+  if (!active || showingSequence) return;
+  totalInputs++;
+  if (sequence[ inputIndex ] !== padIndex) {
+    pads[padIndex]?.classList.add('active');
+    window.setTimeout(() => pads[padIndex]?.classList.remove('active'), 180);
+    finishGame(`Not quite. Your score: ${score}. Tap Play Again to try another sequence.`);
+    return;
+  }
+
+  correctInputs++;
+  reactionTimes.push(Math.round(performance.now() - inputStartedAt));
+  inputStartedAt = performance.now();
+  score += 10;
+  inputIndex++;
+  scoreElement.textContent = String(score);
+  renderProgress();
+
+  if (inputIndex === sequence.length) {
+    rounds++;
+    score += 10;
+    scoreElement.textContent = String(score);
+    streakElement.textContent = String(rounds);
+    statusElement.textContent = `Round complete! +10 bonus. Next round has ${sequence.length + 1} steps.`;
+    setPadsEnabled(false);
+    const token = roundToken;
+    window.setTimeout(() => {
+      if (active && token === roundToken) beginRound();
+    }, 700);
+    return;
+  }
+  statusElement.textContent = `Good! ${sequence.length - inputIndex} step(s) left.`;
+}
+
+function startGame() {
+  roundToken++;
+  active = true;
+  showingSequence = false;
+  sequence = [];
+  inputIndex = 0;
+  score = 0;
+  rounds = 0;
+  correctInputs = 0;
+  totalInputs = 0;
+  reactionTimes = [];
+  lastResult = null;
+  scoreElement.textContent = '0';
+  streakElement.textContent = '0';
+  exportButton.disabled = true;
+  startButton.disabled = true;
+  setPadsEnabled(false);
+  beginRound();
+}
+
+function exportCsv() {
+  if (!lastResult) return;
+  const columns = ['date', 'game', 'player_id', 'age_band', 'score', 'accuracy_pct', 'median_rt_ms', 'rounds', 'session_quality'];
+  const values = [
+    lastResult.date, lastResult.game, lastResult.playerId, lastResult.ageBand,
+    lastResult.score, lastResult.accuracyPct, lastResult.medianRtMs ?? '',
+    lastResult.rounds, lastResult.sessionQuality,
+  ];
+  const csv = `${columns.join(',')}\n${values.join(',')}\n`;
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `cognipak-remember-it-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+startButton.addEventListener('click', startGame);
+exportButton.addEventListener('click', exportCsv);
+pads.forEach((pad, index) => {
+  pad.addEventListener('click', () => handlePadTap(index));
+});
+document.addEventListener('keydown', event => {
+  if (event.key >= '1' && event.key <= String(pads.length)) {
+    handlePadTap(Number(event.key) - 1);
+  }
+});

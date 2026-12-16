@@ -28,7 +28,17 @@
     .seq-item{display:inline-block;width:32px;height:32px;border-radius:8px;background:#4a2c6a;margin:2px;color:#7cf4c4;text-align:center;font-weight:700}
     .seq-item.correct{background:#2c5f36}
     .seq-item.wrong{background:#b03a2e;animation:shake 0.4s ease;}
-    @keyframes shake{0%{transformtranslateX(0)}20%{transformtranslateX(-8px)}40%{transformtranslateX(8px)}60%{transformtranslateX(-8px)}80%{transformtranslateX(8px)}100%{transformtranslateX(0)}}
+    .game-status{min-height:26px;color:var(--muted);margin:8px 0 16px}
+    .target-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px;margin:16px auto}
+    .memory-pad{min-height:96px;border:2px solid rgba(255,255,255,.2);border-radius:18px;color:#120a24;font-size:30px;font-weight:700;touch-action:manipulation;cursor:pointer;transition:transform .12s,filter .12s}
+    .memory-pad[data-pad="0"]{background:#7cf4c4}
+    .memory-pad[data-pad="1"]{background:#ffd36a}
+    .memory-pad[data-pad="2"]{background:#bda2ff}
+    .memory-pad:disabled{cursor:default;filter:saturate(.6);opacity:.65}
+    .memory-pad.active{transform:scale(1.06);filter:brightness(1.2);box-shadow:0 0 24px rgba(255,255,255,.55)}
+    .memory-pad:focus-visible{outline:3px solid white;outline-offset:3px}
+    @media(max-width:520px){.target-pad{gap:8px}.memory-pad{min-height:78px}}
+    @keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}100%{transform:translateX(0)}}
   </style>
 </head>
 <body>
@@ -41,19 +51,29 @@
       <div class="tag">MEMORY</div>
       <h2>Sequence Memory</h2>
       <p>Remember the pattern of glowing targets, then tap them in the same order. Gets harder each round.</p>
-      <div class="meta">Ages 5+ · 3D · Practice round · CSV export</div>
+      <div class="meta">Ages 5+ · Working memory practice · Touch friendly · CSV export</div>
 
       <div class="seq-display" id="seq-display">
-        <!-- sequence items inserted by JS -->
+        Press Start Practice when you're ready.
+      </div>
+      <p class="game-status" id="game-status" role="status" aria-live="polite">Watch the targets light up, then repeat their order.</p>
+      <div class="target-pad" id="target-pad" aria-label="Sequence targets">
+        <button class="memory-pad" data-pad="0" aria-label="Tap target 1" type="button" disabled>1</button>
+        <button class="memory-pad" data-pad="1" aria-label="Tap target 2" type="button" disabled>2</button>
+        <button class="memory-pad" data-pad="2" aria-label="Tap target 3" type="button" disabled>3</button>
+      </div>
+      <div class="row" style="justify-content:center">
+        <span class="pill">Score: <b id="score">0</b></span>
+        <span class="pill">Rounds: <b id="streak">0</b></span>
       </div>
 
       <div class="row" style="margin:20px 0 0">
-        <span class="pill" id="age-pill">Ages 8-10</span>
+        <span class="pill" id="age-pill">Age band not collected</span>
       </div>
 
       <div style="margin-top:30px">
-        <button class="btn" id="start-btn">Start Practice</button>
-        <button class="btn secondary" id="export-btn">Export CSV</button>
+        <button class="btn" id="start-btn" type="button">Start Practice</button>
+        <button class="btn secondary" id="export-btn" type="button" disabled>Export CSV</button>
       </div>
 
       <div class="report" style="margin-top:20px; opacity:0.85">
@@ -114,5 +134,6 @@
     document.getElementById('refresh-report').addEventListener('click', renderReport);
     renderReport();
   </script>
+  <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

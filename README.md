@@ -1,4 +1,4 @@
-# CogniPak Games (3D Brain Skills PWA)
+# CogniPak Games (Brain Skills PWA)
 
 Professional brain-skills practice games (CogniPak). Safe framing: **practice/screening support, not diagnosis**.
 
@@ -14,19 +14,24 @@ This installs the web app without downloading an APK or enabling Android's “in
 
 ## Run locally
 ```bash
-cd games/quick-tap && npm run dev
+npm --prefix games/quick-tap run dev
 # or
-cd games/focus-finder && npm run dev
+npm --prefix games/focus-finder run dev
+# or
+npm --prefix games/remember-it run dev
 ```
 
 ## Build
 ```bash
-cd games/quick-tap && npm run build
-cd games/focus-finder && npm run build
+npm --prefix games/quick-tap run build
+npm --prefix games/focus-finder run build
+npm --prefix games/remember-it run build
 ```
 
 The GitHub Pages workflow builds and deploys the hub and three games whenever `main` is updated.
 
 ## Tech
-- Babylon.js + Vite + TypeScript + installable PWA (web app manifest + service worker)
+- Quick Tap and Focus Finder: Babylon.js 3D games, Vite, TypeScript
+- Remember It: touch-friendly sequence memory game
+- Installable PWA (web app manifest + service worker)
 - CC0 assets: Kenney Blocky Characters (GLB), Kenney UI/SFX

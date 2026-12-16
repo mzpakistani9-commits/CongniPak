@@ -11,6 +11,7 @@ import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { Node } from '@babylonjs/core/node';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { GlowLayer } from '@babylonjs/core/Layers/glowLayer';
@@ -163,14 +164,15 @@ function recordAdaptive(correct: boolean) {
 }
 
 // ---------- Audio (Kenney CC0) ----------
+const assetUrl = (path: string) => new URL(path, document.baseURI).href;
 const sfx = {
-  hit: new Audio('/sfx/confirmation_002.ogg'),
-  miss: new Audio('/sfx/error_005.ogg'),
-  pop: new Audio('/sfx/select_002.ogg'),
-  start: new Audio('/sfx/switch_003.ogg'),
-  switch: new Audio('/sfx/switch_003.ogg'),
-  done: new Audio('/sfx/glass_004.ogg'),
-  click: new Audio('/sfx/click_003.ogg'),
+  hit: new Audio(assetUrl('sfx/confirmation_002.ogg')),
+  miss: new Audio(assetUrl('sfx/error_005.ogg')),
+  pop: new Audio(assetUrl('sfx/select_002.ogg')),
+  start: new Audio(assetUrl('sfx/switch_003.ogg')),
+  switch: new Audio(assetUrl('sfx/switch_003.ogg')),
+  done: new Audio(assetUrl('sfx/glass_004.ogg')),
+  click: new Audio(assetUrl('sfx/click_003.ogg')),
 };
 function playSfx(name: keyof typeof sfx, volume = 0.5) {
   if (!soundOn) return;
@@ -184,7 +186,7 @@ const Z_ROWS = [1.6, 0, -1.6];
 // ---------- State ----------
 type RoundResult = {
   date: string; playerId: string; ageBand: AgeBand; mode: GameMode; understoodInstructions: boolean; practiceDone: boolean;
-  score: number; hits: number; misses: number; falseTaps: number;
+  score: number; hits: number; misses: number; falseTaps: number; correctRejections: number;
   medianRtMs: number | null; bestRtMs: number | null; avgRtMs: number | null; accuracyPct: number;
   reactionTimesMs: number[]; sessionQuality: string;
 };
@@ -193,7 +195,7 @@ let ground!: Mesh; let cam!: ArcRotateCamera;
 let targetBodyMat!: StandardMaterial; let targetAccentMat!: StandardMaterial; let eyeMat!: StandardMaterial;
 
 let running = false; let practiceMode = false; let practiceHits = 0; const practiceTarget = 3;
-let score = 0; let streak = 0; let hits = 0; let misses = 0; let falseTaps = 0;
+let score = 0; let streak = 0; let hits = 0; let misses = 0; let falseTaps = 0; let correctRejections = 0;
 let reactionTimes: number[] = []; let roundEndsAt = 0;
 let spawnTimer: number | null = null; let countdownTimer: number | null = null;
 let activeTarget: { root: TransformNode; spawnedAt: number; timeout: number; alive: boolean; isTrap: boolean } | null = null;
@@ -211,7 +213,7 @@ let modelsReady = false;
 async function preloadModels() {
   try {
     modelContainers = await Promise.all(
-      MODEL_FILES.map(f => SceneLoader.LoadAssetContainerAsync('/models/', f, scene))
+      MODEL_FILES.map(f => SceneLoader.LoadAssetContainerAsync(assetUrl('models/'), f, scene))
     );
     // hide originals
     modelContainers.forEach(c => c.removeAllFromScene());
@@ -400,15 +402,19 @@ function createScene(): Scene {
   scene.onPointerDown = (_evt, pickResult) => {
     if (!running) return;
     if (pickResult.hit && pickResult.pickedMesh) {
-      const mesh = pickResult.pickedMesh;
-      const isTarget = mesh.metadata?.isTarget || mesh.parent?.metadata?.isTarget;
+      let node: Node | null = pickResult.pickedMesh;
+      let isTarget = false;
+      while (node) {
+        if (node.metadata?.isTarget) {
+          isTarget = true;
+          break;
+        }
+        node = node.parent;
+      }
       if (isTarget) { handleHit(); return; }
     }
     if (activeTarget && activeTarget.alive) {
-      falseTaps++;
-      pulseGround(false); playSfx('miss', 0.18);
-      shake = 0.18;
-      showFloat('miss', window.innerWidth/2, window.innerHeight*0.45, 'miss');
+      showFloat('Tap a target', window.innerWidth/2, window.innerHeight*0.45);
     }
   };
 
@@ -576,6 +582,7 @@ function spawnTarget() {
       if (isTrap) {
         // Correct rejection: ignored trap = good
         score += 5;
+        correctRejections++;
         recordAdaptive(true);
         popupAtTarget(root.position, 'Good ignore!', '');
       } else {
@@ -623,7 +630,7 @@ function handleHit() {
 
   if (isTrap) {
     // Commission error
-    commissionErrors++; falseTaps++; streak = 0; score = Math.max(0, score - 10);
+    commissionErrors++; falseTaps++; streak = 0; endCombo(); score = Math.max(0, score - 10);
     recordAdaptive(false);
     burstAt(pos, false); pulseGround(false); playSfx('miss', 0.4); shake = 0.18;
     popupAtTarget(pos, 'TRAP! -10', 'miss');
@@ -637,7 +644,7 @@ function handleHit() {
   recordAdaptive(true);
   const speedBonus = Math.max(0, Math.round((cfg.lifetime * adaptive - rt) / 20));
   const streakBonus = Math.min(streak, 10) * 2;
-  const pts = 10 + speedBonus + streakBonus;
+  const pts = (10 + speedBonus + streakBonus) * scoreMultiplier;
   score += pts;
   burstAt(pos, true); pulseGround(true); playSfx('hit', 0.55);
   updateHud();
@@ -675,7 +682,8 @@ function updateTime() {
   if (remaining <= 0 && running && !practiceMode) endRound();
 }
 function resetState() {
-  score = 0; streak = 0; hits = 0; misses = 0; falseTaps = 0; commissionErrors = 0; omissionErrors = 0; reactionTimes = [];
+  score = 0; streak = 0; hits = 0; misses = 0; falseTaps = 0; correctRejections = 0;
+  commissionErrors = 0; omissionErrors = 0; reactionTimes = []; combo = 0; maxCombo = 0; scoreMultiplier = 1;
   updateHud(); timeEl.textContent = String(getConfig().roundSeconds);
 }
 
@@ -731,8 +739,8 @@ function endRound() {
   if (activeTarget) { activeTarget.alive = false; disposeActiveTarget(); }
   playSfx('done', 0.5);
 
-  const totalTargets = hits + omissionErrors;
-  const accuracy = totalTargets > 0 ? Math.round((hits / totalTargets) * 100) : 0;
+  const totalTargets = hits + omissionErrors + commissionErrors + correctRejections;
+  const accuracy = totalTargets > 0 ? Math.round(((hits + correctRejections) / totalTargets) * 100) : 0;
   const med = median(reactionTimes);
   const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
   const average = avg(reactionTimes);
@@ -746,7 +754,7 @@ function endRound() {
 
   lastResult = {
     date: new Date().toISOString(), playerId, ageBand: selectedAge, mode: selectedMode, understoodInstructions: understood, practiceDone: true,
-    score, hits, misses: omissionErrors, falseTaps: commissionErrors, medianRtMs: med, bestRtMs: best, avgRtMs: average, accuracyPct: accuracy,
+    score, hits, misses: omissionErrors, falseTaps: commissionErrors, correctRejections, medianRtMs: med, bestRtMs: best, avgRtMs: average, accuracyPct: accuracy,
     reactionTimesMs: [...reactionTimes], sessionQuality,
   };
   saveResult(lastResult); showResults(lastResult);
@@ -769,12 +777,13 @@ function showResults(r: RoundResult) {
   if (r.accuracyPct < 50) msg = 'Focus on accuracy first. Tap green targets and ignore red traps.';
   if (commissionErrors > hits) msg = 'Lots of trap taps. Slow down a little and watch for green before tapping.';
   (document.getElementById('r-message') as HTMLElement).textContent = msg;
-  (document.getElementById('r-quality') as HTMLElement).textContent = `Session: ${r.sessionQuality} · ID: ${r.playerId} · Age: ${r.ageBand} · Commission errors (tapped traps): ${r.falseTaps}`;
+  (document.getElementById('r-quality') as HTMLElement).textContent = `Session: ${r.sessionQuality} · ID: ${r.playerId} · Age: ${r.ageBand} · Commission errors: ${r.falseTaps} · Correct rejections: ${r.correctRejections}`;
   hud.classList.add('hidden'); resultsEl.classList.remove('hidden');
 }
 
 function saveResult(r: RoundResult) {
-  try { const key='cognipak_focusfinder_results'; const arr=JSON.parse(localStorage.getItem(key)||'[]'); arr.push(r); localStorage.setItem(key, JSON.stringify(arr.slice(-200))); } catch {}
+  try { const key='cognipak_focusfinder_results'; const arr=JSON.parse(localStorage.getItem(key)||'[]'); arr.push(r); localStorage.setItem(key, JSON.stringify(arr.slice(-200))); }
+  catch (error) { console.error('Could not save Focus Finder results.', error); }
 }
 function endCombo() {
   combo = 0;
@@ -809,8 +818,8 @@ function startCombo() {
 
 function exportCsv() {
   if (!lastResult) return; const r = lastResult;
-  const header = ['date','player_id','age_band','understood_instructions','practice_done','score','hits','misses','false_taps','median_rt_ms','best_rt_ms','avg_rt_ms','accuracy_pct','session_quality','reaction_times_ms'].join(',');
-  const row = [r.date,r.playerId,r.ageBand,r.understoodInstructions,r.practiceDone,r.score,r.hits,r.misses,r.falseTaps,r.medianRtMs??'',r.bestRtMs??'',r.avgRtMs??'',r.accuracyPct,r.sessionQuality,`"${r.reactionTimesMs.join(';')}"`].join(',');
+  const header = ['date','player_id','age_band','understood_instructions','practice_done','score','hits','misses','false_taps','correct_rejections','median_rt_ms','best_rt_ms','avg_rt_ms','accuracy_pct','session_quality','reaction_times_ms'].join(',');
+  const row = [r.date,r.playerId,r.ageBand,r.understoodInstructions,r.practiceDone,r.score,r.hits,r.misses,r.falseTaps,r.correctRejections,r.medianRtMs??'',r.bestRtMs??'',r.avgRtMs??'',r.accuracyPct,r.sessionQuality,`"${r.reactionTimesMs.join(';')}"`].join(',');
   const blob = new Blob([header+'\n'+row+'\n'], {type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');
   a.href=url; a.download=`cognipak-focusfinder-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`; a.click(); URL.revokeObjectURL(url);
 }
