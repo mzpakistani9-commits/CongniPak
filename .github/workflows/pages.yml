@@ -1,0 +1,63 @@
+name: Deploy CogniPak web app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build Quick Tap
+        working-directory: games/quick-tap
+        run: npm ci && npm run build
+
+      - name: Build Focus Finder
+        working-directory: games/focus-finder
+        run: npm ci && npm run build
+
+      - name: Build Remember It
+        working-directory: games/remember-it
+        run: npm ci && npm run build
+
+      - name: Assemble Pages site
+        run: |
+          mkdir -p site/games/quick-tap/dist site/games/focus-finder/dist site/games/remember-it/dist
+          cp index.html manifest.webmanifest sw.js icon-192.svg icon-512.svg site/
+          cp -R games/quick-tap/dist/. site/games/quick-tap/dist/
+          cp -R games/focus-finder/dist/. site/games/focus-finder/dist/
+          cp -R games/remember-it/dist/. site/games/remember-it/dist/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
