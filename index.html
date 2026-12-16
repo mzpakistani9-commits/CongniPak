@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CogniPak — Brain Skills &amp; Wellbeing</title>
+  <meta name="theme-color" content="#120a24" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
@@ -50,6 +53,7 @@
     .confetti{position:fixed;top:-10px;width:10px;height:14px;opacity:.9;animation:fall 1.8s linear forwards;z-index:9999;pointer-events:none}
     @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
     .celebrate{animation:pop .4s ease}
+    [hidden]{display:none !important}
     @keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
   </style>
 </head>
@@ -65,7 +69,11 @@
         <div class="tag">COACH</div>
         <div style="font-size:42px">🧠✨</div>
         <div id="coach-msg" style="font-size:14px;color:#e9e2ff;margin-top:6px">Hi! Pick one small mission today. Showing up counts.</div>
-        <div class="row" style="margin-top:10px"><button class="btn secondary" id="theme-toggle">Calm/Bright theme</button></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn secondary" id="theme-toggle">Calm/Bright theme</button>
+          <button class="btn secondary" id="install-app" type="button">Install CogniPak</button>
+        </div>
+        <p class="meta" id="install-help" hidden>On Android, use your browser menu and choose “Install app” or “Add to Home screen”. On iPhone/iPad, use Share, then “Add to Home Screen”.</p>
       </div>
     </div>
 
@@ -300,6 +308,41 @@
       else coach.textContent=`Nice progress: ${doneCount}/8 skill areas explored. Try one small step today.`;
       if(doneCount>0 && !sessionStorage.getItem('cognipak_confetti_done')){ confettiBurst(); sessionStorage.setItem('cognipak_confetti_done','1'); }
     }
+  </script>
+  <script>
+    (() => {
+      const installButton = document.getElementById('install-app');
+      const installHelp = document.getElementById('install-help');
+      let installPrompt;
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(error => {
+            console.error('CogniPak offline support could not be enabled.', error);
+          });
+        }, { once: true });
+      }
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+      });
+
+      installButton.addEventListener('click', async () => {
+        if (installPrompt) {
+          const prompt = installPrompt;
+          installPrompt = null;
+          await prompt.prompt();
+          await prompt.userChoice;
+          return;
+        }
+        installHelp.hidden = !installHelp.hidden;
+      });
+
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        installButton.hidden = true;
+      }
+    })();
   </script>
 </body>
 </html>
